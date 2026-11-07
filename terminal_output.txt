@@ -1,0 +1,565 @@
+(The Wreckers) PS C:\Users\HP\Documents\The Wreckers> pip install markitdown
+Collecting markitdown
+  Downloading markitdown-0.1.9-py3-none-any.whl.metadata (5.0 kB)
+Requirement already satisfied: beautifulsoup4 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from markitdown) (4.13.4)
+Collecting certifi>=2026.10.19 (from markitdown)
+  Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)
+Requirement already satisfied: charset-normalizer in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from markitdown) (3.4.3)
+Requirement already satisfied: defusedxml in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from markitdown) (0.7.1)
+Collecting magika<2,>=0.6.1 (from markitdown)
+  Downloading magika-1.0.3-py3-none-win_amd64.whl.metadata (10 kB)
+Collecting markdownify (from markitdown)
+  Downloading markdownify-1.2.3-py3-none-any.whl.metadata (9.9 kB)
+Requirement already satisfied: requests in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from markitdown) (2.32.4)
+Requirement already satisfied: click>=8.1.7 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from magika<2,>=0.6.1->markitdown) (8.5.0)
+Collecting onnxruntime>=1.21.0 (from magika<2,>=0.6.1->markitdown)
+  Downloading onnxruntime-1.31.1-cp313-cp313-win_amd64.whl.metadata (6.1 kB)
+Requirement already satisfied: soupsieve>1.2 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from beautifulsoup4->markitdown) (2.7)
+Requirement already satisfied: typing-extensions>=4.0.0 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from beautifulsoup4->markitdown) (4.16.0)
+Requirement already satisfied: six<2,>=1.15 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from markdownify->markitdown) (1.17.0)
+Requirement already satisfied: idna<4,>=2.5 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from requests->markitdown) (3.20)
+Requirement already satisfied: urllib3<3,>=1.21.1 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from requests->markitdown) (2.5.0)
+Requirement already satisfied: flatbuffers in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from onnxruntime>=1.21.0->magika<2,>=0.6.1->markitdown) (25.9.23)
+Requirement already satisfied: numpy>=1.21.6 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from onnxruntime>=1.21.0->magika<2,>=0.6.1->markitdown) (2.2.6)
+Requirement already satisfied: packaging in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from onnxruntime>=1.21.0->magika<2,>=0.6.1->markitdown) (24.2)
+Requirement already satisfied: protobuf>=4.25.8 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from onnxruntime>=1.21.0->magika<2,>=0.6.1->markitdown) (5.29.5)
+Downloading markitdown-0.1.9-py3-none-any.whl (90 kB)
+Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)
+Downloading magika-1.0.3-py3-none-win_amd64.whl (13.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.1/13.1 MB 4.1 MB/s eta 0:00:00
+Downloading markdownify-1.2.3-py3-none-any.whl (15 kB)
+Downloading onnxruntime-1.31.1-cp313-cp313-win_amd64.whl (14.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 14.9/14.9 MB 10.4 MB/s eta 0:00:00
+Installing collected packages: onnxruntime, certifi, markdownify, magika, markitdown
+  Attempting uninstall: certifi
+    Found existing installation: certifi 2025.7.14
+    Uninstalling certifi-2025.7.14:
+      Successfully uninstalled certifi-2025.7.14
+Successfully installed certifi-2026.10.23 magika-1.0.3 markdownify-1.2.3 markitdown-0.1.9 onnxruntime-1.31.1
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: C:\Users\HP\AppData\Local\Programs\Python\Python313\python.exe -m pip install --upgrade pip   
+(The Wreckers) PS C:\Users\HP\Documents\The Wreckers> markitdown Wrecking_Ball_Project_Plan.docx -o document.md
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python313\Scripts\markitdown.exe\__main__.py", line 7, in <module>   
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python313\Lib\site-packages\markitdown\__main__.py", line 257, in main
+    result = markitdown.convert(
+        args.filename, stream_info=stream_info, keep_data_uris=args.keep_data_uris
+    )
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python313\Lib\site-packages\markitdown\_markitdown.py", line 349, in convert
+    return self.convert_local(source, stream_info=stream_info, **kwargs)
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python313\Lib\site-packages\markitdown\_markitdown.py", line 403, in convert_local
+    return self._convert(file_stream=fh, stream_info_guesses=guesses, **kwargs)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HP\AppData\Local\Programs\Python\Python313\Lib\site-packages\markitdown\_markitdown.py", line 690, in _convert
+    raise FileConversionException(attempts=failed_attempts)
+markitdown._exceptions.FileConversionException: File conversion failed after 1 attempts:
+ - DocxConverter threw MissingDependencyException with message: DocxConverter recognized the input as a potential .docx file, but the dependencies needed to read .docx files have not been installed. To resolve this error, include the optional dependency [docx] or [all] when installing MarkItDown. For example:
+
+* pip install 'markitdown[docx]'
+* pip install 'markitdown[all]'
+* pip install 'markitdown[docx, ...]'
+* etc.
+
+(The Wreckers) PS C:\Users\HP\Documents\The Wreckers> uv add  python-docx    
+Resolved 4 packages in 1.00s                                                                                           
+Installed 3 packages in 116ms
+ + lxml==6.1.3
+ + python-docx==1.2.0
+ + typing-extensions==4.16.0
+(The Wreckers) PS C:\Users\HP\Documents\The Wreckers> uv run a.py
+--- DOCUMENT TEXT ---
+[Title] Wrecking Ball Spherical Robot — Project Plan
+[Subtitle] Team The Wreckers · Techfest 2026-27 Wrecking Ball Challenge
+[Heading 1] 1. Abstract
+[First Paragraph] The Wrecking Ball is an autonomous spherical robot with a 700 mm transparent shell. It has to finish a course of about 75 m: lanes marked by cones, three step-up ramps (0.2, 0.4 and 0.8 ft) that end in a drop, a see-saw, light cartons to smash, and a pendulum that swings across the track. Inside the shell, a hanging frame carries three omni wheels that press on the shell’s inner surface. The wheels turn the shell, and the body inside swings like a pendulum to create the torque needed to climb.
+[Body Text] The software runs on a Raspberry Pi 3B and has three modes. Normal mode uses the camera to see the cones and decide direction and obstacles on its own. JARVIS mode lets you talk to the robot by voice through your phone, using a cloud language model. Remote mode turns your phone into a joystick controller. All three modes pass through one safety layer, and a hardware kill switch cuts motor power whatever the software is doing.
+[Body Text] Because no physical parts are available yet, the project is built virtual-first: the same robot software runs against a simulator through a hardware abstraction layer, so every mode can be seen working on a laptop before a single motor is powered. This document is the working plan. It covers the problem, the solution, features and scope, the mechanical design with CAD views, the engineering calculations, the architecture and workflows, the virtual testing set-up, the requirements, the known issues and the risks. Anything that is an estimate or still undecided is marked.       
+[Heading 1] 2. Problem statement
+[First Paragraph] What has to be done. A sphere 700 mm across must drive itself along a 75 m course without human help. It must stay between cone-marked lanes, climb three ramps up to 244 mm high and drop off their far edges, cross a see-saw, smash light cartons, and get past a swinging pendulum, all without breaking or getting stuck.
+[Body Text] Why it is hard.
+[Compact] Drive from the inside. There is nothing to grip on the outside. The robot moves only because three wheels push against the inside of the shell, and the body below swings like a pendulum. The motors must make enough torque, and the wheels must not slip.
+[Compact] Weight against torque. The whole robot is about 11 kg (shell about 5.5 kg and body 5–6 kg). The motors you have are small (8 kg·cm), so every kilogram and every degree of the wheel angle matters.
+[Compact] Shocks. After each ramp the robot drops 61, 122 or 244 mm. The impact goes through the shell into the wheels, the frame and the electronics.
+[Compact] A sphere is hard to see from. The camera is inside a rolling ball, so the picture tilts and shakes. The software must still find cones and estimate distance.
+[Compact] Moving obstacles. The pendulum swings across the track, so the robot has to predict it and cross at the right moment.
+[Compact] A small computer. A Raspberry Pi 3B has 1 GB of RAM and no GPU for neural networks.
+[Compact] No hardware yet. Nothing can be tested on a real robot today, so the software must be proven in simulation first.
+[Compact] Safety. A fast 11 kg ball is dangerous. A fault, a lost Wi-Fi link or a wrong voice command must never lead to uncontrolled motion.
+[First Paragraph] Who it is for. The team (The Wreckers) for the Techfest 2026-27 Wrecking Ball Challenge, and anyone who later wants to extend the platform.
+[Heading 1] 3. Proposed solution
+[Heading 1] 4. Features, scope and assumptions
+[Heading 2] 4.1 Features
+[Heading 2] 4.2 Scope
+[First Paragraph] In scope
+[Compact] All three modes plus Test mode, in simulation first and then on the real robot.
+[Compact] The software for the Pi 3B, the phone web app, and the simulator links.
+[Compact] The mechanical concept (shell, wheel angle, shock absorption) as far as it affects the software and the numbers.
+[Compact] Documentation for the team.
+[First Paragraph] Out of scope for now
+[Compact] Training new neural networks on the Pi.
+[Compact] ROS 2 and multi-robot work.
+[Compact] Detailed mechanical drawings for manufacturing.
+[Compact] Outdoor use, rain, and rough terrain beyond the competition course.
+[First Paragraph] Future ideas
+[Compact] A small neural-network cone detector (TensorFlow Lite or NCNN) if the Pi keeps up.
+[Compact] Closed-loop wheel speed control if motors with encoders are fitted.
+[Compact] A stronger Pi (4 or 5) if the vision needs it.
+[Heading 2] 4.3 Assumptions
+[Compact] The rulebook allows the camera, the Pi and the three-wheel layout (the earlier audit found nothing against them).
+[Compact] Remote and JARVIS modes may not be allowed in the official run, so they can be switched off.
+[Compact] The track in the simulator matches the real track closely. The model in your .blend is about 61 m long while the rules say about 75 m, so check this.
+[Heading 1] 5. Course and constraints (from the track model)
+[Body Text] The competition is autonomous. Check the rulebook before you rely on Remote control or JARVIS on the day. The modes section makes both switchable off with one setting, so they can be disabled for the official run.
+[Image Caption] Top view of the course from the track model (distances are along the track)
+[Heading 1] 6. Hardware as of now
+[Heading 2] 6.1 Known specifications
+[Heading 2] 6.2 Still to measure or decide
+[Compact] Arm (wheel contact) angle: not fixed. See the arm-angle section below.
+[Compact] Motor torque definition: is 8 kg·cm the rated torque or the stall torque? Stall current and stall torque are needed.
+[Compact] The motor torque in the Round 1 document was 4 N·m. It does not match 8 kg·cm (0.78 N·m), so the document must be corrected once this is settled.
+[Compact] Wheel diameter: the CAD uses 160 mm, but the purchased wheel is 100 mm. Update the CAD.
+[Compact] Real masses of every part (weigh them), and the frame material (the Round 1 document says steel, your notes say aluminium).
+[Compact] Whether the motors have encoders. If not, speed control relies on the IMU and the camera.
+[Compact] Sensor list: camera model, IMU model, and any extra sensors.
+[Heading 1] 7. Mechanical design and CAD views
+[Heading 2] 7.1 Shell
+[Compact] Material: PETG is the cheapest tough option and easy to heat-form. Polycarbonate is tougher and costs more. Acrylic is cheapest but cracks on impact, so avoid it.
+[Compact] Thickness: 3 mm is the safe starting point. 2 mm saves about 2 kg of total mass and lowers the motor torque needed, but only keep it if it passes the drop test.
+[Compact] Heat-forming thins the bottom pole most, and that is where the wheels run. Start with thicker sheet (4–5 mm) so the pole ends near 3 mm.
+[Compact] The wheels roll over the seam too, so join the two halves flush on the inside with a bonded backing strip.   
+[Heading 2] 7.2 Arm angle: the open decision
+[First Paragraph] The angle is measured from the bottom of the sphere to the wheel contact point.
+[Body Text] The 35.26° layout is the one where the three contact normals are mutually perpendicular, the same geometry used by the three-orthogonal-link design in the literature. It needs less motor torque and handles shock better. Keep the angle as a single parameter (ARM_ANGLE_DEG) in the simulator and the code, so the decision can be made from test results.
+[Heading 2] 7.3 Shock absorption
+[Compact] Put a spring and damper in each wheel unit, along the wheel’s radial line. At 35.26°, use about 20 mm of stroke, about 50 N of preload and a progressive rubber bump stop.
+[Compact] Add a second stage for the heavy parts (battery, ballast, electronics): vertical guide rods with springs and 25–30 mm of travel. The rods keep it rigid sideways, so the pendulum torque still passes through.
+[Compact] Keep at least 25–30 mm between the frame and the shell, with a soft bumper ring on the frame as a last-resort stop.
+[Compact] Mount the camera and electronics plate on rubber grommets.
+[Compact] Worst-case landing energy for a 5.5 kg body from the 244 mm ramp: about 13 J (assumes the shell stops dead, so the real figure is probably lower). A drop test must confirm it.
+[Heading 2] 7.4 Weight distribution
+[First Paragraph] The pendulum torque comes from the body mass times how far its centre of gravity hangs below the sphere centre. With a 5.5 kg body the centre of gravity needs to be about 130–165 mm below the centre. Put the heavy parts (battery, motors, ballast) as low as possible, and keep the Pi and camera light and near the centre.
+[Heading 2] 7.5 CAD views of the current concept
+[First Paragraph] The model uses the 100 mm omni wheel from your measurements, wheels at 35.26° from the bottom, a spring slide on each wheel, a hexagonal frame, a low ballast plate carrying the battery, and a transparent 3 mm shell. It is a concept for checking the layout and the numbers, not a manufacturing drawing, and the frame shown is a stand-in for your welded hexagonal frame.
+[Image Caption] Whole robot in its transparent shell
+[Image Caption] Internals only: hexagonal frame, three spring-loaded wheel units, ballast plate with battery
+[Image Caption] Close-up of one wheel unit: omni wheel, motor, carriage plates, guide rods, coil springs and rubber bump stops
+[Image Caption] View from below: three wheel units 120 degrees apart around the ballast plate
+[Heading 2] 7.6 Numbers from the concept model
+[Body Text] The part masses in this model are estimates. Weigh the real parts and update the file.
+[Heading 1] 8. Engineering check with the new measurements
+[First Paragraph] Assumptions: omni wheel radius 0.05 m, drive efficiency 0.85, rolling resistance 0.02, body 5–6 kg, shell 3.7 kg (2 mm) or 5.9 kg (3 mm), motor torque 0.785 N·m (treated as the continuous rating). Speed and torque figures come from the same model used in the Round 1 document.
+[Body Text] What this means:
+[Compact] With the 8 kg·cm motors, the original arm angle cannot climb the 6.95° ramp. It manages only about 2–3°.     
+[Compact] At 35.26° the climb is possible but marginal. A 3 mm shell with a 6 kg body has no safety margin on ramp 3. A 2 mm shell or a lighter body helps.
+[Compact] The simplest fix is a stronger gearbox. About 16–20 kg·cm at 100–150 rpm would give a comfortable margin and still give 0.65–1.0 m/s.
+[Compact] Speed: the wheel turns about 155 rpm per 1 m/s of ground speed. 0.5 m/s needs about 77 rpm and 1.0 m/s needs about 155 rpm.
+[Compact] Electrical: three motors at 2–3 A is 6–9 A in normal driving. At full load (6 A each) it is 18 A, which is under the 30 A fuse. Three channels at their full limits could exceed the fuse, so the fuse is the backstop.
+[Compact] Wheel rating: the 15 kg load rating is for static load. Landing shocks can exceed it, so the spring slides are needed.
+[Compact] Check: 12 V × 6 A is 72 W electrical, but 0.78 N·m at 300 rpm is only about 25 W mechanical. Confirm the numbers on the motor data sheet or a bench test.
+[Heading 1] 9. System architecture
+[Image Caption] Software and hardware architecture
+[Body Text] Data flow in one loop: sensors and camera feed perception, perception and the chosen mode feed the planner, the planner gives a target heading and speed, the controller turns that into three wheel speeds using the IMU tilt, the safety layer checks and limits them, and only then does the motor driver output PWM. The safety layer is the only code allowed to talk to the motor driver.
+[Heading 2] 9.1 Software modules
+[Heading 1] 10. Modes and workflows
+[First Paragraph] All modes share the same safety layer. Only one mode is active at a time, and a mode change always passes through a stopped state.
+[Image Caption] Mode state diagram: every mode returns to Safe/Park, and any fault is latched until the operator resets it
+[Heading 2] 10.1 Mode 1: Normal (autonomous)
+[First Paragraph] The robot sees the cones, finds the safe gap and drives through the course.
+[Compact] Sequence: start → follow cones → slow for ramps → climb → cross the see-saw → plough through cartons → watch the pendulum and cross in a safe moment → finish.
+[Compact] Perception: camera frames, colour thresholds for cones, a pairing step for left and right cones, a distance estimate from the cone’s size and the camera tilt.
+[Compact] On a Pi 3B, start with classical vision (colour and shape). A small neural network would run too slowly (a few frames per second), so keep it as an optional extra.
+[Compact] Slow down automatically on ramps and near the pendulum.
+[Compact] The IMU is the key sensor: it measures the body tilt and the ramp angle.
+[Image Caption] Normal mode workflow
+[Heading 2] 10.2 Mode 2: JARVIS (voice and LLM)
+[First Paragraph] You speak to the robot from your phone. It understands the command and acts on it.
+[Compact] Voice in and out run on the phone (the browser’s built-in speech recognition and speech synthesis). That keeps the Pi free.
+[Compact] The text goes to a cloud LLM (Claude preferred, Gemini or Groq as backup). The LLM answers with a structured command, for example {"action": "move", "heading": "forward", "speed": "slow", "seconds": 3}, not free text.
+[Compact] The llm_bridge checks that the command is on an allowed list and within the limits, then passes it to the normal planner.
+[Compact] Examples: “go forward slowly”, “stop”, “what is the battery level?”, “turn left at the next cone”, “run the autonomous course”.
+[Compact] Safety rules: JARVIS speed is capped lower than Normal mode, “stop” is handled on the phone and on the Pi without waiting for the LLM, and a lost connection means stop.
+[Compact] The robot needs internet for the LLM. Use the phone’s hotspot. Add an offline fallback (a small set of fixed voice commands) in case the connection drops.
+[Image Caption] JARVIS: how a spoken command becomes a safe motor command
+[Heading 2] 10.3 Mode 3: Remote control (phone as controller)
+[Compact] The phone shows a virtual joystick (move) and a second control (rotate or speed), a big red STOP button and a live camera view.
+[Compact] Commands go to the Pi over WebSocket 20–50 times a second. If no command arrives for 300 ms, the robot stops (watchdog).
+[Compact] Speed is limited, and it ramps up and down smoothly so the pendulum does not swing hard.
+[Compact] The Pi can make its own Wi-Fi hotspot, so remote control works without internet.
+[Image Caption] Remote mode: command flow with the watchdog
+[Heading 2] 10.4 Suggested extra modes and features
+[Compact] Test and calibration mode: spin each motor in turn, check wheel directions, calibrate the IMU, measure the real motor current and torque. This should be the first mode you build.
+[Compact] Safe/Park state: motors off, ready to restart; the default after boot and after any fault.
+[Compact] Competition lock: a config flag that disables Remote and JARVIS so only Normal can run.
+[Compact] Replay and logging: record every run (sensors, commands, camera snapshots) so failures can be replayed in the simulator.
+[Compact] Telemetry dashboard on the phone: battery voltage, motor current, tilt, mode, current state.
+[Compact] Over-current and stall protection shown as clear messages.
+[Compact] Tilt and drop detection: the IMU spots a landing spike, which gives data for tuning the shock absorbers.     
+[Heading 1] 11. Safety design
+[Compact] Hardware kill switch first. The RF dead-man relay cuts motor power in every mode. Test it before anything else.
+[Compact] First power-up with the wheels off the ground (the frame on a stand, shell off).
+[Compact] Watchdog: no fresh command for 300 ms means all motors stop.
+[Compact] Limits in one place: speed, acceleration, tilt and current limits live in the safety module, and all modes must pass through it.
+[Compact] LLM is advisory: it can suggest actions from a fixed list. It never sends raw motor values.
+[Compact] Battery and current protection: soft cut-off at 3.5 V per cell, hard cut-off at 3.3 V per cell, 15 A per channel limit, 30 A fuse.
+[Compact] Fail-safe defaults: on boot, on a crash, or on a lost connection, the state is Safe/Park.
+[Compact] Everything logged, so any incident can be understood afterwards.
+[Heading 1] 12. Tech stack and why
+[Body Text] Why these choices
+[Compact] Python everywhere keeps the vision, planning, API and LLM code in one language, which is the fastest to build and test.
+[Compact] FastAPI and WebSockets give a low-delay link to the phone, and the same server runs on a laptop for testing. 
+[Compact] OpenCV with colour thresholds runs on a Pi 3B. A neural network would only manage a few frames per second there.
+[Compact] pigpio gives steady PWM on any pin, which matters because the Pi 3B has only two hardware PWM channels and you need six PWM lines for three H-bridges.
+[Compact] A web app (PWA) instead of a native app needs no app store, works on any phone, and gives you the joystick, voice and video in one page.
+[Compact] LLM behind one interface so you can switch between Claude, Gemini and Groq.
+[Compact] MuJoCo and the three.js simulator for virtual testing (next section).
+[Heading 1] 13. Virtual-first development: how to see it working before the robot exists
+[First Paragraph] You can prove most of the software without any hardware. The idea is simple: write the robot code so it never touches the hardware directly. It talks to a hardware abstraction layer (HAL), one small interface for “set motor speeds”, “read the IMU”, “get a camera frame”, “read the battery” and “what time is it”. Behind that interface sit two sets of drivers: simulated ones for now and real ones later. The robot code does not change.
+[Image Caption] One robot program, two worlds: simulated drivers now, real drivers later
+[Heading 2] 13.1 The test ladder
+[Image Caption] Six levels of testing, from maths to the real robot
+[Heading 2] 13.2 Which simulator
+[Body Text] How the wheels are simulated. Do not model every roller. Treat each omni wheel as a motor that pushes the shell tangentially at its contact point (a “virtual drive”), with a friction limit so it can slip. That is enough to see stalling on a ramp, body swing and landing shocks.
+[Body Text] Camera in the loop. MuJoCo can render what a camera inside the sphere would see. Feed those images to your real OpenCV cone code. You can also test the vision code on renders from your Blender track and on any photos or video of cones.
+[Heading 2] 13.3 How you will see it working
+[Compact] A live window showing the robot rolling along the track, with the camera view next to it.
+[Compact] A dashboard with the mode, speed, tilt, wheel torques, motor current estimate and battery estimate.
+[Compact] The phone app connected to the laptop on your Wi-Fi: move the joystick and watch the simulated robot move.   
+[Compact] A logged run that you can replay and compare after every change.
+[Compact] Test results as a simple table: ramp 1, ramp 2, ramp 3, see-saw, cartons, pendulum, full run, each marked pass or fail.
+[Heading 2] 13.4 What the simulator cannot tell you
+[Compact] The real grip of rubber rollers on the real shell, and slip under load.
+[Compact] Real motor torque, heating and current. The simulator uses numbers you gave it.
+[Compact] Exact shock peaks. The drop test on the real robot decides this.
+[Compact] Wi-Fi delays at the venue and the real camera’s colours and glare.
+[First Paragraph] So treat the simulator as a way to find logic bugs and bad ideas early, and use the physical tests to confirm the numbers.
+[Heading 2] 13.5 Suggested order to set it up
+[Compact] Laptop tools and the project skeleton (section on the repository).
+[Compact] The HAL interface and a fake driver set.
+[Compact] A Python version of the safety layer and the mode state machine, with tests.
+[Compact] Link the robot code to the three.js simulator (or a simple 2D simulator) for the first visible run.
+[Compact] Build the MuJoCo model: shell, body, three virtual drives, ramps and drops.
+[Compact] Add the camera images and the cone detector.
+[Compact] Add the FastAPI server and the phone app. Test Remote mode first.
+[Compact] Add JARVIS mode with the cloud LLM, with the safe-action list.
+[Compact] Run the full course automatically and log the results.
+[Heading 1] 14. Requirements
+[Heading 2] 14.1 Functional
+[Compact] FR1: Switch between Normal, JARVIS, Remote and Test modes from the phone, always through a stopped state.    
+[Compact] FR2: In Normal mode, detect cones and steer through the gaps on the course.
+[Compact] FR3: Slow down and climb the ramps and see-saw without stalling.
+[Compact] FR4: Detect the pendulum and cross it in a safe moment.
+[Compact] FR5: In JARVIS mode, understand spoken commands and reply by voice.
+[Compact] FR6: In Remote mode, drive from the phone with live video.
+[Compact] FR7: Stop within a set time on a lost link, an STOP press or the kill switch.
+[Compact] FR8: Log every run.
+[Compact] FR9: Run unchanged in simulation and on the robot (hardware abstraction layer).
+[Heading 2] 14.2 Non-functional
+[Compact] NFR1: Control loop at 50 Hz or faster; vision at 10 FPS or better (to be measured).
+[Compact] NFR2: Remote command delay under 100 ms on the local Wi-Fi.
+[Compact] NFR3: A full run on one battery with margin (estimate: about 0.3 Wh in the simulator for the course; the battery is 24 Wh).
+[Compact] NFR4: Boots to Safe/Park in under 60 s.
+[Compact] NFR5: Software must run on the Pi 3B (1 GB RAM).
+[Heading 2] 14.3 Bill of materials (to confirm)
+[First Paragraph] Raspberry Pi 3B and power supply (5 V buck, 5 A), 3 × BTS7960, 3 × geared motors, 3 × omni wheels, 3S 2200 mAh LiPo with BMS, 30 A fuse, master switch, RF kill switch and relay, camera, IMU, INA226 current sensor, springs and shock units, guide rods, ballast, frame, shell halves, cables and connectors.
+[Heading 1] 15. Repository structure
+[Source Code] wrecking-ball/
+├─ README.md
+├─ pyproject.toml            (uv)
+├─ config/                   (settings, limits, ARM_ANGLE_DEG, mode flags)
+├─ src/
+│  ├─ perception/
+│  ├─ planner/
+│  ├─ controller/
+│  ├─ safety/
+│  ├─ hal/                   (hardware interface: sim drivers and real drivers)
+│  ├─ drivers/               (real motors, IMU, camera, battery)
+│  ├─ modes/                 (normal, jarvis, remote, test)
+│  ├─ api/                   (FastAPI + WebSocket)
+│  └─ llm_bridge/
+├─ web/                      (phone app)
+├─ sim/                      (three.js track and MuJoCo model)
+├─ tests/
+├─ logs/
+└─ docs/
+[Heading 1] 16. Testing and validation plan
+[Heading 2] 16.1 Virtual tests (now)
+[Heading 2] 16.2 Physical tests (when parts arrive)
+[Heading 1] 17. Roadmap (virtual first)
+[Heading 1] 18. Known issues (as of now)
+[Heading 1] 19. Risks
+[First Paragraph] Likelihood and impact are rated Low, Medium or High.
+[Heading 1] 20. Open decisions
+[Compact] Final arm angle (35.26° or the original), decided from simulation and slope-test results.
+[Compact] Motor and gearbox: keep 8 kg·cm at 300 rpm, or change to a stronger, slower gearbox.
+[Compact] Shell thickness and material (2 mm or 3 mm; PETG or polycarbonate), decided by the drop test.
+[Compact] Encoders on the motors or not.
+[Compact] IMU and camera models.
+[Compact] Which simulator is the main one (MuJoCo recommended).
+[Compact] Whether Remote and JARVIS stay in the competition build.
+[Heading 1] 21. References
+[Compact] Diouf, A.; Belzile, B.; Saad, M.; St-Onge, D. (2024). Spherical rolling robots: design, modeling, and control: a systematic literature review. Robotics and Autonomous Systems 175, 104657.
+[Compact] Karavaev, Yu. L.; Kilin, A. A. (2015). The dynamics and control of a spherical robot with an internal omniwheel platform. Regular and Chaotic Dynamics 20(2).
+[Compact] Karavaev, Yu. L.; Kilin, A. A. (2016). Nonholonomic dynamics and control of a spherical robot with an internal omniwheel platform: theory and experiments. Proceedings of the Steklov Institute of Mathematics 295.
+[Compact] Chen, W.-H.; Chen, C.-P.; Yu, W.-S.; Lin, C.-H.; Lin, P.-C. (2012). Design and implementation of an omnidirectional spherical robot Omnicron.
+[Compact] Kang, B. S.; Park, M. S. (2011). Protective shell for a throwable reconnaissance robot, Transactions of the KSME A 35(8).
+[Compact] RotunBot, arXiv:2511.01288.
+[Compact] Chen, T. et al. (2019). From perception to control: an autonomous driving system for a formula student driverless car. arXiv:1909.00119.
+[Compact] Hu, T. et al. (2023). An MPC-based optimal motion control framework for pendulum-driven spherical robots. arXiv:2302.08932.
+[Compact] MuJoCo physics engine documentation (DeepMind / Google), mujoco.readthedocs.io.
+[Heading 1] 22. Glossary
+[Compact] Omni wheel: a wheel with small rollers around its rim, so it drives in one direction and slides freely in the other.
+[Compact] Pendulum drive: the hanging body inside swings to one side, and its weight creates a torque that rolls the sphere.
+[Compact] Watchdog: a timer that stops the robot if commands stop arriving.
+[Compact] PWM: a way to control motor power by switching it on and off very fast.
+[Compact] IMU: a sensor that measures tilt, rotation and acceleration.
+[Compact] PWA: a web page that behaves like a phone app.
+[Compact] HAL (hardware abstraction layer): one set of functions that the robot code uses for motors and sensors, with different drivers behind it for the simulator and the real robot.
+[Compact] Software-in-the-loop: running the real robot software against a simulated robot.
+[Compact] Virtual drive: a simulated wheel that pushes the shell at its contact point instead of modelling every roller.
+[Heading 1] Appendix A: Prompt for the AI mentor
+[First Paragraph] Copy this into a new chat to start building step by step.
+[Body Text] You are my friendly robotics and coding mentor. You are helping me build a real-world autonomous spherical robot, step by step. I have no physical parts yet, so we build and test everything in simulation first, and only then move to the real robot.
+[Body Text] Project name: Wrecking Ball — an autonomous spherical robot with three modes (An omni-wheel-driven 700 mm sphere that sees cones with a camera, climbs ramps, smashes cartons and crosses a swinging pendulum on its own. It can also be talked to by voice, and driven from my phone.)
+[Heading 3] Key rules for you (follow these strictly)
+[Compact] You are ONLY a guide and teacher. NEVER write, generate or suggest actual code. Describe what the code should do, in words.
+[Compact] Explain everything in simple, easy words. I am comfortable with Python, but new to robotics hardware and physics simulation, so explain those from the basics.
+[Compact] Break the whole project into clear phases with numbered steps.
+[Compact] For each phase, give me:
+[Compact] What we are trying to achieve in this phase
+[Compact] Why this phase is important
+[Compact] Simple step-by-step guidance on what I should do
+[Compact] What files or folders I need to create or work on
+[Compact] Things I should watch out for or common mistakes
+[Compact] How I will know if the phase is successful, and what I should be able to SEE working on my screen
+[Compact] After I finish a step or phase, wait for me to say “Phase X done” or “I finished this step” before giving the next guidance.
+[Compact] Be encouraging, patient and fun. Use emojis sometimes. Celebrate small wins.
+[Compact] If I get stuck, ask me simple questions to help me work it out myself.
+[Compact] If something is unknown or an estimate, say so clearly. Do not hide gaps.
+[Compact] Safety comes first. Before any step that powers real motors (later phases), remind me of the safety checklist.
+[Heading 3] Important project details
+[Compact] Hardware (planned, not available yet): Raspberry Pi 3B; 3 × BTS7960 motor drivers (40 A per channel); 3 × geared DC motors (8 kg·cm, 300 rpm, 6 A full load, 2–3 A normal); 3 × omni wheels (100 mm, 15 kg load rating); 3S 2200 mAh LiPo battery; a camera; an IMU; an RF kill switch wired into the motor power line.
+[Compact] Body: the internal frame and parts weigh about 5–6 kg. The shell is 700 mm, transparent, about 3 mm PETG or polycarbonate.
+[Compact] Drive idea: the three omni wheels press on the inside of the shell and turn it. The hanging body swings like a pendulum, and that gives the climbing torque.
+[Compact] Course: about 75 m with cones, three ramps (0.2, 0.4, 0.8 ft) that end in a drop, a see-saw, 5 light cartons to smash, and a pendulum swinging left to right.
+[Compact] Open decisions: the wheel (arm) angle is not fixed yet, so keep it as a setting. Some measurements are still missing, so tell me which ones to measure when they matter.
+[Compact] Three modes:
+[Compact] Normal: the robot sees the cones and decides direction and obstacles by itself.
+[Compact] JARVIS: I talk to the robot by voice through my phone; a cloud LLM (Claude preferred, Gemini or Groq as backup) understands the command. The LLM never controls motors directly. It only picks from a safe list of commands.        
+[Compact] Remote control: my phone is the controller (joystick, stop button, live camera).
+[Compact] Suggested extras to teach me: a Test and calibration mode, a Safe/Park state, a competition lock to disable Remote and JARVIS, run logging, and a phone dashboard.
+[Compact] Virtual-first plan (very important): the robot code must talk to a hardware abstraction layer, so the same code can run against a simulator now and against real hardware later. Our test ladder is: (0) unit tests, (1) my existing three.js browser simulator of the track, (2) a MuJoCo physics simulation of the sphere, body, wheels, ramps and drops, (3) the full software on my laptop with a simulated robot and my real phone, (4) the same code on a Raspberry Pi, (5) the real robot.
+[Compact] Tech we will use: Python with uv, FastAPI and WebSockets, OpenCV, MuJoCo, a web app for the phone, Git, VS Code, and later Raspberry Pi OS, pigpio, an IMU library and systemd.
+[Compact] Core principles we must always follow:
+[Compact] Safety before speed: the hardware kill switch works first, in every mode.
+[Compact] No feature without a test.
+[Compact] Every run is logged, so we can learn from mistakes.
+[Heading 3] Start now
+[First Paragraph] Start with a fun introduction. Then give me Phase 1 only.
+[Body Text] Phase 1 should cover:
+[Compact] Setting up my laptop workspace: Python, uv, Git, VS Code, and a clean project folder structure (source, config, hardware layer, web app, simulator, tests, logs, docs)
+[Compact] Understanding what each main tool is for, in simple words
+[Compact] Understanding the hardware abstraction layer idea and why it lets us test without hardware
+[Compact] Running my existing browser simulator of the track and understanding what I see on screen
+[Compact] Getting an API key for Claude (or Gemini or Groq as backup), to be used later in JARVIS mode
+[Compact] Understanding the three project principles above
+[First Paragraph] After Phase 1, wait for me to say I’m ready for the next phase. The Raspberry Pi set-up comes in a later phase, when the hardware arrives.
+
+--- TABLES ---
+
+[Table 1]
+Challenge | How the design answers it
+Drive from the inside | Three omni wheels at a fixed contact angle, each with its own geared motor; wheel speeds computed from the wanted direction and the body tilt
+Not enough torque | Choose the wheel angle (35.26° is better than the original near-equator angle), keep the shell light (2–3 mm PETG or polycarbonate), put heavy parts low, and consider a stronger gearbox
+Shocks | Spring-and-damper slide on every wheel unit, a second spring stage for the heavy parts, bump stops, a bumper ring and a drop test
+Camera on a rolling ball | Camera at the sphere centre on a rubber-mounted plate, IMU for tilt, simple colour-based cone detection that works on a Pi 3B
+Pendulum | Watch it for about 1.5 swings, fit a sine wave, find a safe lane and moment, then cross (already prototyped in the browser simulator)
+Small computer | Classical computer vision, low resolution, lean Python; the heavy language model runs in the cloud    
+No hardware | Virtual-first development: hardware abstraction layer plus simulators (the virtual-first section)        
+Safety | One safety layer that every mode must pass through, a command watchdog, a fixed list of allowed LLM actions, and a hardware RF kill switch
+
+[Table 2]
+Area | Feature
+Normal mode | Cone detection and pairing; steering through the gap; speed control on ramps; see-saw crossing; carton smashing; pendulum timing; finish detection
+JARVIS mode | Voice commands from the phone; replies by voice; the LLM chooses from a fixed list of actions; offline fallback with a few fixed commands
+Remote mode | Phone joystick, big STOP button, live camera view, speed limits with smooth acceleration
+Test mode | Spin each motor in turn, check wheel directions, calibrate the IMU, measure current
+Safety | Hardware kill switch, command watchdog, tilt, current and battery limits, Safe/Park state, fault latching     
+Telemetry | Phone dashboard (battery, current, tilt, mode, state) and a log of every run
+Simulation | The same software runs on a simulator, with replay of logged runs
+Config | One settings file (wheel angle, limits, mode flags, competition lock)
+
+[Table 3]
+Item | Value | Source
+Sphere diameter | 700 mm (rules allow 2.0–2.5 ft) | Rulebook
+Course length | about 75 m | Rulebook
+Ramp heights | 0.2, 0.4, 0.8 ft (61, 122, 244 mm) | Rulebook / your notes
+Ramp slopes | about 1.75°, 3.49°, 6.95° (2 m ramps) | Track .blend model
+See-saw tilt | about ±7.4° | Track .blend model
+Ramp end | wedge that ends in a vertical drop, so the robot lands off the back edge | Track .blend model (confirm on the real track)
+Pendulum | swings left to right across the track; side lanes at x = ±1.3 m | Track .blend model
+Obstacles | cones, 5 light cartons to smash | Track .blend model
+
+[Table 4]
+Part | Specification
+Computer | Raspberry Pi 3B (1.2 GHz, 4 cores, 1 GB RAM)
+Motor controllers | 3 × BTS7960 H-bridge boards, 40 A per channel
+Drive motors | 3 × geared DC motors: 8 kg·cm (about 0.78 N·m) torque, 300 rpm, full-load current 6 A, operating current 2–3 A
+Omni wheels | 3 × double-plate wheels: 100 mm diameter (102 mm drawing), 30 mm axial width, 18 rubber rollers (12 mm), nylon plates, 450 g each, 15 kg load rating
+Battery | 3S LiPo, 11.1 V, 2200 mAh (from the Round 1 submission)
+Internal weight | 5–6 kg (frame and all components, without the shell)
+Shell | 700 mm, transparent. Recommended: 3 mm PETG or polycarbonate (about 5.5–5.9 kg)
+Kill switch | 433 MHz RF dead-man switch, hard-wired into the motor power path
+
+[Table 5]
+ | Re-aimed (35.26°) | Original (about 75°, near the equator)
+Static wheel load from body weight (5.5 kg) | about 22 N | about 69 N
+Motor torque needed | 1× | about 2.4× (model estimate)
+Wheel load for 30 mm of body travel | about 180 N | about 570 N
+Body drop for a 20 mm wheel stroke | about 24 mm | about 77 mm
+
+[Table 6]
+Item | Value
+Shell | 700 mm outside diameter, 3 mm wall, about 5.5 kg (polycarbonate density)
+Wheel contact | 35.26° from the bottom, about 283 mm below the sphere centre
+Wheel | 100 mm, 30 mm wide, 18 rollers
+Wheel unit travel | 20 mm stroke along the radial line, about 50 N preload (design target)
+Body mass (assumed part masses) | about 5.6 kg
+Centre of gravity of the body | about 210 mm below the sphere centre
+Pendulum torque available | about 9.5 N·m at 55° body tilt, against about 5.5 N·m needed on ramp 3
+Total robot mass | about 11.1 kg
+
+[Table 7]
+Shell | Body | Layout | Torque per motor at 6.95° | Max slope (no margin) | Max slope (1.3 margin)
+2 mm | 5 kg | 35.26° | 0.58 N·m (5.9 kg·cm) | 9.8° | 7.2°
+2 mm | 6 kg | 35.26° | 0.65 N·m (6.6 kg·cm) | 8.7° | 6.4°
+3 mm | 5 kg | 35.26° | 0.73 N·m (7.4 kg·cm) | 7.6° | 5.5°
+3 mm | 6 kg | 35.26° | 0.80 N·m (8.1 kg·cm) | 6.8° | 5.0°
+3 mm | 5.5 kg | original | about 1.8 N·m (18 kg·cm) | about 2.3° | about 1.5°
+
+[Table 8]
+Module | Job
+perception | Read the camera, find cones (colour thresholds), estimate direction and distance, detect cartons and the pendulum
+planner | Choose the steering and speed from the cone gaps and obstacles
+controller | Convert the target into three wheel speeds; hold the body tilt using the IMU
+safety | Speed and tilt limits, command timeout, battery and current limits, emergency stop
+hal | Hardware abstraction layer: one interface for motors, IMU, camera and battery, with simulated drivers and real drivers behind it
+motor_driver | Generate PWM and direction signals for the BTS7960 boards
+modes | Normal, JARVIS, Remote, Test; one mode active at a time
+api | WebSocket and HTTP for the phone app
+llm_bridge | Talk to the cloud LLM and turn its reply into a safe, limited command
+sim | The three.js track simulator, used to test the algorithms before the real robot
+logs | Run logs with timestamps for replay and debugging
+
+[Table 9]
+Layer | Choice
+OS | Raspberry Pi OS Lite (64-bit)
+Language | Python 3.11 or newer; JavaScript for the phone app
+Packages and tools | uv for Python environments, Git, VS Code (Remote SSH), pytest
+Camera and vision | OpenCV, NumPy, picamera2 (Pi camera) or a USB camera
+GPIO and PWM | pigpio (hardware-timed PWM on any pin; the Pi 3B has only two hardware PWM channels)
+IMU | MPU-6050 or BNO055 over I²C (smbus2)
+Backend | FastAPI, uvicorn, WebSockets, asyncio
+Phone app | A web app (PWA) served by the Pi; virtual joystick with nipplejs; browser speech recognition and synthesis 
+LLM | Anthropic Claude (preferred), Google Gemini or Groq as backup, behind one interface so the model can be switched 
+Storage and logs | JSON lines and SQLite; CSV exports
+Simulation | The three.js track simulator (already built from your .blend)
+Services | systemd to start the robot software on boot; hostapd for the Pi’s own hotspot
+Optional later | TensorFlow Lite or NCNN for a tiny object detector
+
+[Table 10]
+Level | What you run | What you learn | Tool
+0 | Unit tests for the maths, the safety rules and the mode state machine | The logic is right and the safety layer really stops things | pytest
+1 | The browser track simulator you already have | Steering, ramp slowing, cartons and the pendulum timing logic, and how the numbers look on screen | three.js (built)
+2 | A physics simulator with the shell, the hanging body, three driven wheels, ramps, the see-saw and the drops | Whether the robot stalls on a ramp, how the body swings, how big the landing shocks are, and how the controller behaves | MuJoCo (recommended)
+3 | The full software on your laptop, with simulated motors, IMU and camera, and the real phone app and LLM | Remote and JARVIS modes working end to end, the phone joystick driving the simulated robot, voice commands | FastAPI, your phone, a browser
+4 | The same code on a Raspberry Pi 3B (or an emulated Pi) with fake sensors | CPU load, frame rate and delays on the real computer | Pi 3B, or QEMU/Docker for a rough check
+5 | The real robot, step by step | Everything the simulator cannot tell you | Bench, stand, floor, slope, drop
+
+[Table 11]
+Option | What it is | Good for | Weak points | Verdict
+Your three.js simulator | A browser 3D view of your track with the control logic | Seeing behaviour quickly, demos, showing judges | Simplified physics | Keep it; use it for Level 1
+MuJoCo (pip install mujoco) | A fast, accurate physics engine with a Python API and offscreen camera rendering | Rolling sphere, pendulum body, contact forces, ramps, drops, camera images for the vision code | You must model the wheel drive in a simplified way | Recommended for Level 2
+PyBullet | A free physics engine with Python | Quick experiments, easy to start | Less accurate contacts; no longer as actively developed | Good second choice
+Webots | A robot simulator with a GUI and a built-in editor | Easy to see and click around; imports meshes | Heavier; less control from Python | Optional
+Gazebo with ROS 2 | A full robotics stack | Big robots and many sensors | Heavy to set up, and it needs ROS 2 | Not now
+Blender (your .blend) | The track model | Rendering synthetic camera images of the track to test cone detection | Not a physics engine | Use for pictures, not physics
+
+[Table 12]
+Test | Pass criteria
+Safety layer unit tests | Speed, tilt and current limits always applied; watchdog stops motors after 300 ms
+Mode state machine tests | Every mode change goes through Safe/Park; faults latch until reset
+Simulated ramps 1–3 and see-saw | Robot finishes each without stalling, with the chosen arm angle and motor torque     
+Simulated drop from 61, 122, 244 mm | Peak force at the wheel units below the design limit
+Simulated pendulum | Crosses with no contact over many random swing phases
+Cone detection on rendered and real images | At least 95% of cones found (target)
+Remote mode on the laptop | Joystick moves the simulated robot; unplugging the phone stops it
+JARVIS mode with the LLM | Commands outside the allowed list are refused; “stop” works without the LLM
+Full simulated run | Finishes the course in the time limit, 10 runs in a row
+
+[Table 13]
+Stage | What to test | Pass criteria
+1. Bench | Kill switch, motor direction, current at stall, battery cut-off | Kill switch stops power every time; stall current measured
+2. Frame on stand | Wheel speeds, IMU readings, watchdog | Wheels follow commands; timeout stops all motors
+3. Shell on, flat floor | Rolling, steering, Remote mode | Drives straight and turns without slipping
+4. Slope test | Plywood slopes at 2°, 4°, 7° | Climbs 7° with a margin; record motor current
+5. Drop test | Drops from 61, 122, 244 mm with a phone accelerometer | About 10–15 g at the electronics; shock units do not bottom out
+6. Vision | Cone footage on the real or printed course | At least 95% cone detection (target)
+7. Pendulum | Mock pendulum with known timing | Crosses without contact
+8. Full run | Whole 75 m course | Finishes within the time limit
+
+[Table 14]
+Phase | Work | Output
+1 | Laptop workspace, project skeleton, run the browser simulator | Repository and a first simulated run
+2 | Hardware abstraction layer, fake drivers, safety layer and mode state machine, with tests | A tested safety core   
+3 | Remote mode with the phone app against the simulator | Joystick driving the simulated robot
+4 | MuJoCo model of the shell, body, wheels and track | Physics test of the ramps and the drops
+5 | Camera in the loop and cone detection | Vision working on simulated and real images
+6 | Normal mode: steering, ramps, see-saw, cartons | Autonomous simulated run
+7 | Pendulum handling | Pendulum crossed reliably in simulation
+8 | JARVIS mode with the LLM and the safe-action list | Voice control of the simulated robot
+9 | Raspberry Pi set-up and speed check with fake sensors | CPU and frame-rate numbers
+10 | Hardware bring-up: kill switch, motors, IMU (Test mode) | Safe bench tests
+11 | Shell, wheel angle, shock absorbers: slope and drop tests | Mechanical design confirmed
+12 | Full-course tests, tuning and the demo | Ready for the event
+
+[Table 15]
+No. | Issue | Why it matters | Next step
+1 | Motor torque: 8 kg·cm in your latest numbers, 4 N·m in the Round 1 document | The climb calculation depends on it | Read the data sheet or measure the stall torque
+2 | With 8 kg·cm motors the original arm angle climbs only about 2–3° | Ramp 3 is 6.95° | Use the 35.26° layout, a stronger gearbox, or both
+3 | At 35.26° a 3 mm shell with a 6 kg body has no margin on ramp 3 | The robot may stall | Thinner shell, lighter body, or a stronger gearbox
+4 | The CAD wheel is 160 mm but the real wheel is 100 mm | The Round 1 numbers and CAD are inconsistent | Update the CAD and the document
+5 | The Round 1 document still has older numbers (160 mm wheel, 4 N·m motor, steel frame) | Judges may find the inconsistency | Update the document before it is used again
+6 | Part masses are estimates | The weight and balance depend on them | Weigh every part
+7 | The 15 kg wheel rating is a static rating | Landing shocks can exceed it | Spring slides, bump stops, drop test    
+8 | The frame material is unclear (steel or aluminium) | It changes the mass | Confirm and update
+9 | The track model is about 61 m long and the rules say about 75 m | The simulator may not match the real course | Check the track dimensions
+10 | The team is not on the published Round 2 list and the reason is unknown | You should not guess the cause | Ask the organisers for feedback
+11 | The demo link must be public | Judges must be able to open it | Test it in a private browser window
+12 | The kill-switch figures (under 100 ms, 30 m or more) are targets, not measurements | They are not proven yet | Bench-test them
+13 | The Pi 3B is slow for vision | Frame rate may be low | Classical vision, low resolution, measure early
+14 | 12 V × 6 A (72 W) does not match 0.78 N·m at 300 rpm (about 25 W) | One number is probably wrong | Confirm with the data sheet or a test
+
+[Table 16]
+Risk | Likelihood | Impact | Mitigation
+Motors too weak for ramp 3 | High | High | 35.26° layout, lighter shell and body, stronger gearbox; check in simulation and on a test slope
+Wheel slips on the shell | Medium | High | Spring preload, rubber rollers, shell inner surface check, slip detection from the IMU
+Shock damages wheels, frame or electronics | Medium | High | Spring slides, floating payload, bump stops, drop test    
+Shell cracks (acrylic) or thins at the pole | Medium | Medium | PETG or polycarbonate, thicker starting sheet, flush seam
+Pi 3B too slow for vision | Medium | Medium | Colour thresholds, low resolution, skip frames, measure early
+Camera view shaky or glare through the shell | Medium | Medium | Rubber mount, IMU correction, anti-glare tuning, test with real shell
+Pendulum timing wrong | Medium | Medium | Fit a sine wave, extra safety margin, simulate many phases
+Wi-Fi or internet fails at the venue | Medium | Medium | Pi hotspot for Remote mode, offline voice commands, Normal mode needs no network
+LLM gives a wrong or unsafe command | Low | High | Fixed list of actions, speed caps, safety layer, “stop” handled locally
+Rules forbid Remote or JARVIS during the run | Medium | Low | Competition lock flag
+Battery fault or over-current | Low | High | BMS, fuse, current limit, soft and hard voltage cut-off
+Simulator hides a real problem | Medium | Medium | Treat it as a logic tester, then confirm with physical tests        
+Delays: parts arrive late | Medium | Medium | Virtual-first plan lets software work continue
+Estimated masses or motor data are wrong | High | Medium | Weigh parts, read data sheets, update calculations
+
+--- EXTRACTING IMAGES ---
