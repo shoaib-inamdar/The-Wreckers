@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>🤖 Wrecking Ball Remote</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.10.1/nipplejs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0d0d0d;
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    /* ── Status bar ─────────────────────────────────────────── */
+    #status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+      background: #1a1a1a;
+      font-size: 0.75rem;
+      border-bottom: 1px solid #333;
+      flex-shrink: 0;
+    }
+    #conn-status { color: #f59e0b; font-weight: bold; }
+    #conn-status.connected    { color: #22c55e; }
+    #conn-status.disconnected { color: #ef4444; }
+    #mode-label { color: #60a5fa; }
+
+    /* ── Camera feed ────────────────────────────────────────── */
+    #camera-wrap {
+      flex: 0 0 38%;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #camera-feed {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #cam-placeholder {
+      color: #444;
+      font-size: 0.85rem;
+    }
+
+    /* ── Controls row ────────────────────────────────────────── */
+    #controls {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 10px;
+      gap: 10px;
+    }
+
+    /* ── Joystick zone ──────────────────────────────────────── */
+    #joystick-zone {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      border: 2px solid #333;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* ── Right panel (STOP + battery) ───────────────────────── */
+    #right-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    #stop-btn {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #ff4444, #991111);
+      border: 4px solid #ff6666;
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(255,60,60,0.5);
+      transition: transform 0.1s, box-shadow 0.1s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #stop-btn:active {
+      transform: scale(0.93);
+      box-shadow: 0 0 10px rgba(255,60,60,0.3);
+    }
+    #stop-btn span { font-size: 1.8rem; }
+
+    #battery-label {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    #battery-val { color: #34d399; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+
+  <!-- Status bar -->
+  <div id="status-bar">
+    <span id="conn-status">● CONNECTING…</span>
+    <span id="mode-label">Mode: —</span>
+    <span id="battery-label">Battery: <span id="battery-val">—</span> V</span>
+  </div>
+
+  <!-- Camera feed -->
+  <div id="camera-wrap">
+    <img id="camera-feed" src="" alt="" style="display:none" />
+    <div id="cam-placeholder">📷 Waiting for camera…</div>
+  </div>
+
+  <!-- Controls -->
+  <div id="controls">
+    <div id="joystick-zone"></div>
+    <div id="right-panel">
+      <button id="stop-btn">
+        <span>⛔</span>STOP
+      </button>
+    </div>
+  </div>
+
+<script>
+"use strict";
+
+const WS_HOST   = window.location.host;          // e.g. "192.168.1.42:8000"
+const API_ROOT  = `http://${WS_HOST}`;
+
+// ── DOM refs ──────────────────────────────────────────────────────────────────
+const connStatus  = document.getElementById("conn-status");
+const modeLabel   = document.getElementById("mode-label");
+const batteryVal  = document.getElementById("battery-val");
+const cameraFeed  = document.getElementById("camera-feed");
+const camPlaceholder = document.getElementById("cam-placeholder");
+const stopBtn     = document.getElementById("stop-btn");
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let ctrlWs       = null;
+let camWs        = null;
+let joystickActive = false;
+let heartbeatTimer = null;
+
+// ── Control WebSocket ─────────────────────────────────────────────────────────
+function connectCtrl() {
+  ctrlWs = new WebSocket(`ws://${WS_HOST}/ws/control`);
+
+  ctrlWs.onopen = () => {
+    connStatus.textContent = "● CONNECTED";
+    connStatus.className   = "connected";
+    startHeartbeat();
+    fetchHealth();
+  };
+
+  ctrlWs.onmessage = (ev) => {
+    try {
+      const data = JSON.parse(ev.data);
+      if (data.error) {
+        connStatus.textContent = "🔒 " + data.error;
+        connStatus.className   = "disconnected";
+      }
+    } catch (_) {}
+  };
+
+  ctrlWs.onclose = () => {
+    connStatus.textContent = "✕ DISCONNECTED";
+    connStatus.className   = "disconnected";
+    stopHeartbeat();
+    // Auto-reconnect after 2 s
+    setTimeout(connectCtrl, 2000);
+  };
+
+  ctrlWs.onerror = () => ctrlWs.close();
+}
+
+function sendCtrl(vy, steer) {
+  if (ctrlWs && ctrlWs.readyState === WebSocket.OPEN) {
+    ctrlWs.send(JSON.stringify({ vy: +vy.toFixed(3), steer: +steer.toFixed(3) }));
+  }
+}
+
+// ── Camera WebSocket ──────────────────────────────────────────────────────────
+function connectCamera() {
+  camWs = new WebSocket(`ws://${WS_HOST}/ws/camera`);
+
+  camWs.onmessage = (ev) => {
+    try {
+      const { frame } = JSON.parse(ev.data);
+      cameraFeed.src  = "data:image/jpeg;base64," + frame;
+      cameraFeed.style.display  = "block";
+      camPlaceholder.style.display = "none";
+    } catch (_) {}
+  };
+
+  camWs.onclose = () => setTimeout(connectCamera, 2000);
+  camWs.onerror = () => camWs.close();
+}
+
+// ── Heartbeat — keeps the 300 ms watchdog fed when joystick is idle ───────────
+function startHeartbeat() {
+  heartbeatTimer = setInterval(() => {
+    if (!joystickActive) sendCtrl(0, 0);
+  }, 150);   // every 150 ms (watchdog is 300 ms — 2× margin)
+}
+function stopHeartbeat() {
+  if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
+}
+
+// ── Virtual joystick ──────────────────────────────────────────────────────────
+const joystickZone = document.getElementById("joystick-zone");
+const joystick = nipplejs.create({
+  zone:     joystickZone,
+  mode:     "static",
+  position: { left: "50%", top: "50%" },
+  size:     150,
+  color:    "white",
+  restOpacity: 0.6,
+});
+
+joystick.on("move", (_, data) => {
+  joystickActive = true;
+  const angle = data.angle.radian;      // 0=right, π/2=up, π=left, 3π/2=down
+  const force = Math.min(data.force, 1.0);
+
+  // Convert polar → robot commands:
+  //   vy    = forward/backward  (sin: up=1, down=-1)
+  //   steer = left/right        (cos: right=1, left=-1)
+  const vy    =  force * Math.sin(angle);
+  const steer =  force * Math.cos(angle);
+
+  sendCtrl(vy, steer);
+});
+
+joystick.on("end", () => {
+  joystickActive = false;
+  sendCtrl(0, 0);
+});
+
+// ── STOP button ───────────────────────────────────────────────────────────────
+stopBtn.addEventListener("click", async () => {
+  joystickActive = false;
+  sendCtrl(0, 0);
+
+  // Also ask the server to return to SAFE_PARK
+  try {
+    await fetch(`${API_ROOT}/mode`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "SAFE_PARK" }),
+    });
+  } catch (_) {}
+
+  // Flash button
+  stopBtn.style.boxShadow = "0 0 40px rgba(255,60,60,0.9)";
+  setTimeout(() => { stopBtn.style.boxShadow = ""; }, 500);
+
+  fetchHealth();
+});
+
+// ── Health poll (updates mode label) ─────────────────────────────────────────
+async function fetchHealth() {
+  try {
+    const r    = await fetch(`${API_ROOT}/health`);
+    const data = await r.json();
+    modeLabel.textContent = "Mode: " + (data.mode || "?");
+  } catch (_) {}
+}
+
+// Poll health every 3 s to keep the mode label fresh
+setInterval(fetchHealth, 3000);
+
+// ── Kick off connections ──────────────────────────────────────────────────────
+connectCtrl();
+connectCamera();
+</script>
+</body>
+</html>
+

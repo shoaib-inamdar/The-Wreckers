@@ -66,7 +66,7 @@ def test_real_cone_image_detects_at_least_one_cone():
     A real photo of a cone must produce at least one detection.
     Skip this test if the photo is not present yet.
     """
-    image_path = Path("tests/data/cone_test.jpg")
+    image_path = Path("tests/data/cone_test.png")
 
     if not image_path.exists():
         pytest.skip("cone_test.jpg not present — add a photo and re-run")

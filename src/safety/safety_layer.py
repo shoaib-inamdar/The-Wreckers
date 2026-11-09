@@ -18,7 +18,7 @@ class SafetyLayer:
         self.emergency_stopped=False
         print("[SAFETY] SafetyLayer ready.")
 
-    def send_speeds(self,left:float, right:float,back:float,jarvis_mode:bool=False)->bool:
+    def send_speeds(self,wheel_b:float,wheel_l:float,wheel_r:float,jarvis_mode:bool=False)->bool:
         """Validate and forward motor speeds to the HAL.
         Returns True if the command was sent, False if it was blocked."""
 
@@ -31,16 +31,16 @@ class SafetyLayer:
 
         limit = JARVIS_MAX_SPEED if jarvis_mode else MAX_SPEED
 
-        left  = max(-limit, min(+limit, left))
-        right = max(-limit, min(+limit, right))
-        back  = max(-limit, min(+limit, back))
+        wheel_b = max(-limit, min(+limit, wheel_b))
+        wheel_l = max(-limit, min(+limit, wheel_l))
+        wheel_r = max(-limit, min(+limit, wheel_r))
 
         if not self._check_tilt():
             return False
         
         self.last_command_time=time.monotonic()
 
-        self.hal.set_motor_speeds(left,right,back)
+        self.hal.set_motor_speeds(wheel_b,wheel_l,wheel_r)
         return True
 
     def emergency_stop(self)->None:

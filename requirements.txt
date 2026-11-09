@@ -1,0 +1,7 @@
+numpy
+opencv-python-headless
+fastapi 
+uvicorn[standard]
+python-multipart
+opencv-python
+httpx2
