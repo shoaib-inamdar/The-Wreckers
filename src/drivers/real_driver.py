@@ -8,7 +8,7 @@ class RealDriver(HardwareInterface):
     not mysteriously.
     """
 
-    def set_motor_speeds(self,left:float,right:float,back:float)->None:
+    def set_motor_speeds(self,wheel_b:float,wheel_l:float,wheel_r:float)->None:
         raise NotImplementedError("Real hardware not connected yet")
 
     def read_imu(self) -> dict:
@@ -19,3 +19,6 @@ class RealDriver(HardwareInterface):
 
     def shutdown(self) -> None:
         raise NotImplementedError("Real hardware not connected yet")
+
+    def update_display(self, mode: str, battery_v: float) -> None:
+        raise NotImplementedError("Real display driver not implemented yet — Phase 10")

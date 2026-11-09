@@ -9,14 +9,16 @@ class HardwareInterface(ABC):
     """
 
     @abstractmethod
-    def set_motor_speeds(self,left:float,right:float,back:float)->None:
+    def set_motor_speeds(self,wheel_b:float,wheel_l:float,wheel_r:float)->None:
         """
         Set the speed of the three omni-wheel motors.
 
-        Each value is a float from -1.0 to +1.0:
-            0.0  → stopped
-           +1.0  → full speed forward
-           -1.0  → full speed reverse
+        Parameters:
+            wheel_b — Back wheel  (θ=90°),        -1.0 to +1.0
+            wheel_l — Front-Left wheel (θ=210°),  -1.0 to +1.0
+            wheel_r — Front-Right wheel (θ=330°), -1.0 to +1.0
+
+            0.0  → stopped  |  +1.0 → full speed forward  |  -1.0 → full reverse
 
         Body: just pass
         """
@@ -57,3 +59,16 @@ class HardwareInterface(ABC):
         Body: just pass
         """
         
+    @abstractmethod
+    def update_display(self,mode:str,battery_v:float)->None:
+        """
+        Show the current mode and battery voltage on the physical display.
+
+        Parameters:
+            mode      — the mode name as a string, e.g. "NORMAL", "SAFE_PARK"
+            battery_v — battery voltage as a float, e.g. 11.4
+
+        On the real robot: writes to the OLED/LCD screen.
+        In simulation: just prints a one-line status to the terminal.
+        """
+        pass

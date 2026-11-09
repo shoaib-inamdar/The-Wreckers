@@ -11,9 +11,9 @@ class SimDriver(HardwareInterface):
         self.last_speeds=(0.0,0.0,0.0)
         print("[SIM] SimDriver ready — no real hardware connected.")
 
-    def set_motor_speeds(self,left:float,right:float,back:float)->None:
-        self.last_speeds=left,right,back
-        print(f"[SIM] Motors → left={left:.2f}  right={right:.2f}  back={back:.2f}")
+    def set_motor_speeds(self,wheel_b:float,wheel_l:float,wheel_r:float)->None:
+        self.last_speeds=(wheel_b,wheel_l,wheel_r)
+        print(f"[SIM] Motors → B={wheel_b:.2f}  L={wheel_l:.2f}  R={wheel_r:.2f}")
 
     def read_imu(self)->dict:
         return{
@@ -31,3 +31,6 @@ class SimDriver(HardwareInterface):
     def shutdown(self)->None:
         self.last_speeds=(0.0,0.0,0.0)
         print("[SIM] Shutdown called — all motors stopped.")
+
+    def update_display(self,mode:str,battery_v:float)->None:
+        print(f"[DISPLAY] Mode: {mode:<10}  Battery: {battery_v:.1f} V")
