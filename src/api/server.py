@@ -1,7 +1,8 @@
+import json
 import logging
 import uvicorn
 from pathlib import Path
-from fastapi import FastAPI, WebSocket, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
 from fastapi.responses import HTMLResponse
 
 from config.settings import COMPETITION_LOCK
@@ -11,8 +12,11 @@ from src.safety.mode_machine import ModeStateMachine
 from src.controller.controller import Controller
 from src.api.websocket_handler import ControlWebSocketHandler, CameraWebSocketHandler
 from src.modes.mode_enum import Mode
+from src.llm_bridge.actions import build_action_registry, execute_action   # BUG FIX: was wrong path "llm_bridge.actions"
+from src.llm_bridge.llm_bridge import ask_jarvis                           # BUG FIX: was wrong path "llm_bridge.llm_bridge"
 
 logging.basicConfig(level=logging.INFO)
+log = logging.getLogger(__name__)
 
 # ── Hardware stack (SimDriver until Phase 10) ──────────────────────────────────
 _hal        = SimDriver()
@@ -20,8 +24,11 @@ _safety     = SafetyLayer(_hal)
 _mode_fsm   = ModeStateMachine(_safety)
 _controller = Controller(_hal, _safety)
 
+# Build the JARVIS action registry (binds actions to the live hardware stack)
+build_action_registry(_controller, _safety, _mode_fsm)
+
 # ── FastAPI app ────────────────────────────────────────────────────────────────
-app = FastAPI(title="Wrecking Ball Remote", version="0.6.0")
+app = FastAPI(title="Wrecking Ball Remote", version="0.7.0")
 
 WEB_DIR = Path(__file__).parent.parent.parent / "web"
 
@@ -80,7 +87,6 @@ async def ws_control(websocket: WebSocket):
     """
     if COMPETITION_LOCK:
         await websocket.accept()
-        import json
         await websocket.send_text(json.dumps({"error": "Competition lock active"}))
         await websocket.close()
         return
@@ -99,41 +105,40 @@ async def ws_camera(websocket: WebSocket):
     await handler.run()
 
 
-def start():
-    """Entry point: start the uvicorn server on the LAN."""
-    uvicorn.run("src.api.server:app", host="0.0.0.0", port=8000, reload=False)
-
-
-if __name__ == "__main__":
-    start()
-
-
-
-@app.websocket("/ws/control")
-async def ws_control(websocket: WebSocket):
+@app.websocket("/ws/jarvis")
+async def ws_jarvis(websocket: WebSocket):
     """
-    Joystick commands from phone. Blocked when COMPETITION_LOCK is True.
-    Message: {"vy": float, "steer": float}
+    Voice command pipeline:
+    Phone sends:  {"text": "go forward slowly"}
+    Server reply: {"spoken": "Moving forward at 20% speed.", "action": "drive_forward"}
     """
     if COMPETITION_LOCK:
         await websocket.accept()
-        import json
         await websocket.send_text(json.dumps({"error": "Competition lock active"}))
         await websocket.close()
         return
 
-    handler = ControlWebSocketHandler(websocket, _controller, _safety)
-    await handler.run()
+    await websocket.accept()
+    try:
+        while True:
+            raw      = await websocket.receive_text()
+            data     = json.loads(raw)
+            user_text = data.get("text", "").strip()
 
+            if not user_text:
+                continue
 
-@app.websocket("/ws/camera")
-async def ws_camera(websocket: WebSocket):
-    """
-    Live camera frames streamed to phone.
-    Always available — even during competition (local monitoring only).
-    """
-    handler = CameraWebSocketHandler(websocket, _hal)
-    await handler.run()
+            decision = ask_jarvis(user_text)
+            spoken   = execute_action(decision["action"], decision.get("params", {}))
+            decision["spoken"] = spoken
+
+            await websocket.send_text(json.dumps(decision))
+
+    except WebSocketDisconnect:
+        _safety.emergency_stop()
+    except Exception as exc:
+        log.error("[WS-JARVIS] %s", exc)
+        _safety.emergency_stop()
 
 
 def start():
