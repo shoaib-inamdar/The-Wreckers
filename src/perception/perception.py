@@ -1,122 +1,129 @@
 import cv2
-import numpy
-from src.hal.interface import HardwareInterface
+import numpy as np
+import logging
 from src.perception.result import ConeDetection, PerceptionResult
 
-# ── Tuning constants (adjust once real cone photos are tested) ───────────────
-# HSV hue range for orange cones.
-# Hue in OpenCV is 0–180 (not 0–360). Orange is roughly hue 5–25.
-HSV_LOWER = numpy.array([5,  120,  80])   # [hue_min, sat_min, val_min]
-HSV_UPPER = numpy.array([25, 255, 255])   # [hue_max, sat_max, val_max]
+log=logging.getLogger(__name__)
 
-MIN_CONE_AREA    = 300    # pixels² — smaller blobs are noise
-MAX_ASPECT_RATIO = 4.0   # height/width — very thin shapes are not cones
-IMAGE_WIDTH      = 640
-IMAGE_HEIGHT     = 480
-IMAGE_CENTRE_X   = IMAGE_WIDTH // 2   # = 320
+# Red wraps around 0° in HSV — needs TWO ranges
+HSV_RED_LOWER_1  = np.array([0,   120, 70],  dtype=np.uint8)
+HSV_RED_UPPER_1  = np.array([10,  255, 255], dtype=np.uint8)
+HSV_RED_LOWER_2  = np.array([170, 120, 70],  dtype=np.uint8)
+HSV_RED_UPPER_2  = np.array([180, 255, 255], dtype=np.uint8)
 
+# Yellow is a single range around 25–35°
+HSV_YELLOW_LOWER = np.array([20,  100, 100], dtype=np.uint8)
+HSV_YELLOW_UPPER = np.array([35,  255, 255], dtype=np.uint8)
+
+MIN_CONTOUR_AREA    = 300    # pixels² — smaller blobs are noise
+MAX_CONES=5  # max cones to report per colour per frame
 
 class Perception:
     """
-    Reads camera frames from the HAL and detects orange cones.
-    Produces a PerceptionResult for the Planner to consume.
+    Detects RED and YELLOW traffic cones in a camera frame.
+    RED cones are the RIGHT boundary.
+    YELLOW cones are the LEFT boundary.
     """
 
-    def __init__(self, hal: HardwareInterface):
-        self.hal = hal
+    def __init__(self):
+        log.info("[PERCEPTION] Ready — RED=right, YELLOW=left")
 
-    def process(self) -> PerceptionResult:
-        """
-        Run one full perception cycle.
-        Returns a PerceptionResult (empty/default if no frame or no cones).
-        """
-        frame = self.hal.get_camera_frame()
-        if frame is None:
-            return PerceptionResult()
 
-        mask = self._colour_filter(frame)
-        cones = self._detect_cones(mask)
-        gap_centre_x, gap_width = self._estimate_gap(cones)
-
-        return PerceptionResult(
-            cones=cones,
-            gap_centre_x=gap_centre_x,
-            gap_width=gap_width,
-            raw_mask=mask,
-        )
-
-    def _colour_filter(self, frame: numpy.ndarray) -> numpy.ndarray:
+    def process(self, frame: np.ndarray) -> PerceptionResult:   # BUG FIX: was missing "frame" parameter!
         """
-        Convert to HSV and threshold for orange pixels.
-        Returns a binary mask: 255 = orange pixel, 0 = everything else.
+        Detect cones in a BGR image.
+
+        Args:
+            frame: numpy array (H, W, 3) BGR uint8
+
+        Returns:
+            PerceptionResult with all detected cones and gap metrics.
         """
+        if frame is None or frame.size == 0:
+            return PerceptionResult(cones=[], image_width=640)
+
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-        mask = cv2.inRange(hsv, HSV_LOWER, HSV_UPPER)
+        h, w = frame.shape[:2]
 
-        kernel = numpy.ones((5, 5), numpy.uint8)
-        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN,  kernel)  # remove small specks
-        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)  # fill small holes
+        red_mask    = self._red_mask(hsv)
+        yellow_mask = cv2.inRange(hsv, HSV_YELLOW_LOWER, HSV_YELLOW_UPPER)
 
-        return mask
+        red_cones    = self._extract_cones(red_mask,    "right", "red",    w, h)
+        yellow_cones = self._extract_cones(yellow_mask, "left",  "yellow", w, h)
 
-    def _detect_cones(self, mask: numpy.ndarray) -> list[ConeDetection]:
-        """
-        Find contours in the mask and filter to cone-shaped blobs.
-        Returns a list of ConeDetection objects.
-        """
-        contours, _ = cv2.findContours(
-            mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
-        )
+        all_cones = red_cones + yellow_cones
+        return PerceptionResult(cones=all_cones, image_width=w)
+
+    def _red_mask(self, hsv: np.ndarray) -> np.ndarray:
+        """Red wraps around 0° in HSV — combine two ranges."""
+        m1 = cv2.inRange(hsv, HSV_RED_LOWER_1, HSV_RED_UPPER_1)
+        m2 = cv2.inRange(hsv, HSV_RED_LOWER_2, HSV_RED_UPPER_2)
+        return cv2.bitwise_or(m1, m2)
+
+    def _extract_cones(
+        self,
+        mask: np.ndarray,
+        side: str,
+        color: str,
+        img_w: int,
+        img_h: int,
+    ) -> list[ConeDetection]:
+        """Find contours in the mask and return ConeDetection objects."""
+        # Morphological clean-up: remove noise, fill small holes
+        kernel  = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        cleaned = cv2.morphologyEx(mask, cv2.MORPH_OPEN,  kernel)
+        cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_CLOSE, kernel)
+
+        contours, _ = cv2.findContours(cleaned, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
         cones = []
-        for contour in contours:                     # FIX 1: was "for each contour:"
+        for contour in contours:
             area = cv2.contourArea(contour)
-            if area < MIN_CONE_AREA:
+            if area < MIN_CONTOUR_AREA:
                 continue
 
-            x, y, w, h = cv2.boundingRect(contour)
-            aspect = h / w
-            if aspect > MAX_ASPECT_RATIO:
-                continue
+            (cx, cy), radius = cv2.minEnclosingCircle(contour)
+            cones.append(ConeDetection(
+                side=side,
+                x=int(cx),
+                y=int(cy),
+                radius=int(radius),
+                color=color,
+            ))
 
-            cx = x + w // 2
-            cy = y + h // 2
-            side = "left" if cx < IMAGE_CENTRE_X else "right"
+        # Sort by radius descending (largest = closest)
+        cones.sort(key=lambda c: c.radius, reverse=True)
+        return cones[:MAX_CONES]
 
-            cones.append(ConeDetection(cx=cx, cy=cy, area=area, side=side))
-
-        return cones
-
-    def _estimate_gap(self, cones: list[ConeDetection]) -> tuple[int, int]:
+    def _estimate_gap(self, red_cones: list, yellow_cones: list, img_w: int) -> tuple[float, float]:
         """
-        Find the gap between the leftmost and rightmost cone.
-        Returns (gap_centre_x, gap_width).
+        Estimate the gap centre and width between the nearest red and yellow cone.
+
+        Returns:
+            (steering_error, gap_width_px)
+            steering_error: pixels from image centre to gap centre
+                            positive = gap is to the right
+            gap_width_px:   width of the gap in pixels
         """
-        if not cones:                                 # FIX 2: was "if cones is None"
-            return (IMAGE_CENTRE_X, 0)               # (a list is never None — it's empty)
+        centre = img_w / 2.0
 
-        left_cones  = [c for c in cones if c.side == "left"]
-        right_cones = [c for c in cones if c.side == "right"]
+        if red_cones and yellow_cones:
+            # Nearest cone of each colour (largest radius = closest)
+            right_x = red_cones[0].x
+            left_x  = yellow_cones[0].x
+            gap_centre  = (right_x + left_x) / 2.0
+            gap_width   = abs(right_x - left_x)
+            return gap_centre - centre, gap_width
 
-        # FIX 3: was truncated / incomplete — added full logic below
-        if not left_cones and not right_cones:
-            return (IMAGE_CENTRE_X, 0)
+        if red_cones:
+            # Only right boundary visible — steer left toward it
+            gap_centre = red_cones[0].x - 100
+            return gap_centre - centre, 150.0
 
-        if left_cones and not right_cones:
-            # Only left cones visible — aim right of the leftmost
-            best_left = max(left_cones, key=lambda c: c.cx)
-            return (min(best_left.cx + 150, IMAGE_WIDTH - 1), 0)
+        if yellow_cones:
+            # Only left boundary visible — steer right away from it
+            gap_centre = yellow_cones[0].x + 100
+            return gap_centre - centre, 150.0
 
-        if right_cones and not left_cones:
-            # Only right cones visible — aim left of the rightmost
-            best_right = min(right_cones, key=lambda c: c.cx)
-            return (max(best_right.cx - 150, 0), 0)
-
-        # Both sides present — find the innermost cone on each side
-        left_bound  = max(c.cx for c in left_cones)   # rightmost of left cones
-        right_bound = min(c.cx for c in right_cones)  # leftmost of right cones
-
-        gap_centre_x = (left_bound + right_bound) // 2
-        gap_width    = max(0, right_bound - left_bound)
-
-        return (gap_centre_x, gap_width)
+        # No cones at all — drive straight
+        return 0.0, 999.0
