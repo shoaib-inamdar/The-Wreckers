@@ -36,3 +36,6 @@ COMPETITION_LOCK   = False  # set True to disable JARVIS and REMOTE on race day
 DISPLAY_WIDTH  = 128   # pixels (SSD1306 OLED)
 DISPLAY_HEIGHT = 64    # pixels
 
+USE_REAL_HARDWARE  = False   # set True on Raspberry Pi with real motors + MPU-6050
+MPU6050_I2C_ADDR   = 0x68   # default I2C address (AD0 pin low); use 0x69 if AD0 high
+MPU6050_I2C_BUS    = 1      # I2C bus number on Raspberry Pi (almost always 1)

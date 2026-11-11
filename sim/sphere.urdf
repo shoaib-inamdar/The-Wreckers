@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<robot name="wrecking_ball">
+
+  <!-- Main sphere body -->
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <sphere radius="0.350"/>
+      </geometry>
+      <material name="grey">
+        <color rgba="0.7 0.7 0.7 0.5"/>
+      </material>
+    </visual>
+    <collision>
+      <geometry>
+        <sphere radius="0.350"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <!-- Mass 3 kg, sphere moment of inertia: I = 2/5 * m * r^2 -->
+      <mass value="3.0"/>
+      <inertia ixx="0.294" ixy="0" ixz="0"
+               iyy="0.294" iyz="0"
+               izz="0.294"/>
+    </inertial>
+  </link>
+
+  <!-- Inner frame (visualised as a small box at the centre) -->
+  <link name="inner_frame">
+    <visual>
+      <geometry>
+        <box size="0.1 0.1 0.05"/>
+      </geometry>
+      <material name="orange">
+        <color rgba="1.0 0.5 0.0 1.0"/>
+      </material>
+    </visual>
+    <inertial>
+      <mass value="0.5"/>
+      <inertia ixx="0.001" ixy="0" ixz="0"
+               iyy="0.001" iyz="0"
+               izz="0.001"/>
+    </inertial>
+  </link>
+
+  <!-- Fixed joint: inner frame sits at the sphere centre -->
+  <joint name="frame_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="inner_frame"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+</robot>

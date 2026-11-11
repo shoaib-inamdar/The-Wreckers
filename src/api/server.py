@@ -18,8 +18,12 @@ from src.llm_bridge.llm_bridge import ask_jarvis                           # BUG
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
 
-# ── Hardware stack (SimDriver until Phase 10) ──────────────────────────────────
-_hal        = SimDriver()
+from config.settings import USE_REAL_HARDWARE
+if USE_REAL_HARDWARE:
+    from src.drivers.real_driver import RealDriver
+    _hal=RealDriver()
+else:
+    _hal=SimDriver()
 _safety     = SafetyLayer(_hal)
 _mode_fsm   = ModeStateMachine(_safety)
 _controller = Controller(_hal, _safety)
