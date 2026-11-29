@@ -1,168 +1,91 @@
 # 🏗️ Phase 1 — Workspace Setup & Project Foundation
 
-> **Mentor note:** This phase is ALL you. I describe what to do and why. You open the terminal, run the commands, create the files. When you're done, say **"Phase 1 done"** and I'll give you Phase 2.
+> **Teaching Philosophy**: You will *build* this yourself. I describe every step, explain every concept, and celebrate every win. By the end of this phase you will have a clean project skeleton that every future phase lives inside. 🚀
+
+> **The Rule**: Read the pseudocode carefully, understand it, then type or run the commands yourself. Do NOT blindly copy-paste without reading. Understanding is the whole point!
 
 ---
 
-## 1. What We Are Trying to Achieve
+## 🗺️ Project Roadmap (All Phases at a Glance)
+
+> This is a living roadmap. Phases may grow as the project evolves.
+
+| Phase | Name | What You Build | Status |
+|-------|------|----------------|--------|
+| 1 | 🏗️ Workspace Setup | Tools, folder structure, Git, API keys, HAL concept | 🔄 In Progress |
+| 2 | ⚙️ HAL & Fake Drivers | HardwareInterface ABC, SimDriver, first unit tests | ⏳ Planned |
+| 3 | 🛡️ Safety Layer | Speed limits, watchdog, emergency stop, mode state machine | ⏳ Planned |
+| 4 | 🧠 Perception | Camera frame processing, cone detection with OpenCV | ⏳ Planned |
+| 5 | 🧭 Planner & Controller | Steering logic, 3-wheel kinematics, IMU tilt | ⏳ Planned |
+| 6 | 🌐 FastAPI + WebSocket | Phone app server, Remote mode | ⏳ Planned |
+| 7 | 🗣️ JARVIS Mode | Voice → LLM bridge → safe command list | ⏳ Planned |
+| 8 | 🏎️ MuJoCo Simulation | Physics sim of sphere, body, wheels, ramps | ⏳ Planned |
+| 9 | 🏁 Full Course Run | Autonomous Normal mode end-to-end in simulation | ⏳ Planned |
+| 10 | 🥧 Raspberry Pi Port | Real drivers, pigpio, systemd, competition lock | ⏳ Planned |
+
+---
+
+## 🎯 Goal
 
 By the end of this phase you will have:
 
-- A clean, well-organised project folder on your laptop that every future phase will build inside.
-- The right tools installed and working: Python (via `uv`), Git, and VS Code.
-- A clear mental picture of **why** each tool exists and what job it does.
-- The idea of a **Hardware Abstraction Layer (HAL)** understood — this is the single most important design idea in the whole project.
-- Your existing **three.js browser simulator** (`index.html`) opened and understood — you can already see the track on screen!
-- An **API key** ready for Gemini (free) or Groq (free) — to be used much later in JARVIS mode.
-- The three core principles of the project memorised, because they guide every decision from here on.
+- All the right tools installed and working: Python (via `uv`), Git, VS Code.
+- A clean, well-organised project folder that every future phase builds inside.
+- A clear mental picture of **why** each tool exists.
+- The **Hardware Abstraction Layer (HAL)** idea understood — the single most important design concept in the whole project.
+- Your existing **three.js browser simulator** (`index.html`) living in its proper home and opening in the browser.
+- A free **Gemini or Groq API key** saved safely — ready for JARVIS mode later.
+- The three core project principles memorised.
 
 ---
 
-## 2. Why This Phase Is Important
+## 🤔 Why This Phase Matters
 
-Think of this phase as building the foundation of a house. If the foundation is shaky, everything you build on top will wobble. A messy project folder means you will waste hours later hunting for files. The wrong Python setup means your code won't run on the Raspberry Pi later. Getting this right once saves enormous pain.
+Think of this phase as building the foundation of a house. A messy project folder means you will waste hours later hunting for files. The wrong Python setup means your code won't run on the Raspberry Pi later. The HAL idea shapes the architecture of every file you will ever write in this project.
 
-The HAL idea is especially important to understand now, before you write a single line of real robot code — because it determines how you structure **everything**.
-
----
-
-## 3. Step-by-Step Guidance
-
-### Step 1 — Check your tools are installed
-
-Open a terminal (PowerShell on Windows is fine). Check these one by one:
-
-- Type `python --version` → you should see Python 3.11 or newer.
-- Type `uv --version` → you should see a version number. If not, go to [https://docs.astral.sh/uv/](https://docs.astral.sh/uv/) and follow the Windows install instructions (one `curl` or `winget` command).
-- Type `git --version` → you should see a version number. If not, download Git from [https://git-scm.com](https://git-scm.com).
-- Open VS Code and confirm it launches. If not installed, get it from [https://code.visualstudio.com](https://code.visualstudio.com).
-
-> ⚠️ **Watch out:** You already have Python 3.13 installed (seen in your terminal output). That's fine. Just make sure `uv` is the tool you use to manage the project's Python environment — not plain `pip` from now on. `uv` creates an isolated `.venv` inside your project so nothing bleeds into your system Python.
+Getting this right once saves enormous pain later.
 
 ---
 
-### Step 2 — Understand what each tool does (read this, don't skip it)
+## 🧠 Four Concepts to Understand First
 
-| Tool | What it does in simple words |
-|---|---|
-| **Python** | The one language the whole robot uses — perception, planning, safety, the web server, the LLM bridge. Everything. |
-| **`uv`** | A fast tool that manages your project's Python version and its packages. Think of it as a smarter, faster replacement for `pip` + `venv`. Run `uv add <package>` to add a dependency. Run `uv run <script>` to run a script inside the project environment. |
-| **Git** | Saves a snapshot of your code at every stage. If something breaks badly, you can go back. It also lets the team share code. Every time a phase works, you make a commit. |
-| **VS Code** | Your editor. Install the **Python** extension and the **Pylance** extension from the Extensions panel. That gives you autocomplete, error highlighting, and the ability to run and debug Python files. |
+### 1. What Is `uv`?
 
----
+`uv` is a fast tool that manages your project's Python version and its packages. Think of it as a smarter, faster replacement for `pip` + `venv` combined.
 
-### Step 3 — Open your project in VS Code
+| Old way | The Wreckers way |
+|---------|-----------------|
+| `pip install package` | `uv add package` |
+| `python script.py` | `uv run script.py` |
+| `python -m venv .venv` | `uv init` (already done) |
 
-- In VS Code, go to **File → Open Folder** and open `c:\Users\HP\Documents\The Wreckers`.
-- In the bottom-left corner of VS Code, click the Python interpreter selector and pick the one inside `.venv` (it will show a path ending in `.venv\Scripts\python.exe`). This tells VS Code to use the project's isolated Python.
+`uv` creates an isolated `.venv` inside your project folder. This means packages you install here do not affect your system Python or any other project. It also writes everything to `pyproject.toml` so anyone else can reproduce your exact setup.
 
----
+### 2. What Is Git?
 
-### Step 4 — Create the project folder structure
+Git saves a snapshot of your code at every stage. The command `git commit` is like pressing Save on a video game — if something breaks badly, you go back to the last save. The command `git log` shows your history of saves.
 
-This is the most important step of this phase. You are going to create a set of empty folders that represent the **whole robot's brain** — even though they are empty now, their names and arrangement express the architecture.
+Rule: **after every phase works, make a commit.**
 
-Here is the exact structure to create. Use VS Code's explorer panel or your terminal — your choice:
-
-```
-The Wreckers/
-├── README.md               ← already exists, leave it
-├── pyproject.toml          ← already exists, leave it
-├── phases/                 ← this folder (already created by your mentor 😄)
-│
-├── config/                 ← one settings file will live here later
-│
-├── src/                    ← all the robot's Python brain lives here
-│   ├── perception/         ← camera, cone detection, pendulum watching
-│   ├── planner/            ← decides where to go and how fast
-│   ├── controller/         ← turns "go forward" into three wheel speeds
-│   ├── safety/             ← limits, watchdog, emergency stop
-│   ├── hal/                ← Hardware Abstraction Layer (the big idea — see below)
-│   ├── drivers/            ← real motor, IMU, camera code (for the Pi, later)
-│   ├── modes/              ← Normal, JARVIS, Remote, Test — one file each
-│   ├── api/                ← the FastAPI web server and WebSocket handler
-│   └── llm_bridge/         ← talks to Gemini/Groq and validates its reply
-│
-├── web/                    ← the phone app (HTML + JavaScript)
-├── sim/                    ← move index.html here; MuJoCo model goes here later
-├── tests/                  ← unit tests, one file per module
-├── logs/                   ← run logs go here automatically (never commit these)
-└── docs/                   ← your engineering notes and diagrams
-```
-
-**How to create empty folders:** A folder with nothing in it is ignored by Git. So inside each empty folder, create a file called `.gitkeep` (just an empty file) to hold the folder's place. Inside each `src/` subfolder, also create a file called `__init__.py` (completely empty) — this tells Python "this folder is a package I can import from."
-
-> ⚠️ **Watch out:** Do NOT put code in these files yet. They are placeholders only. The goal is the structure, not the content.
-
----
-
-### Step 5 — Move the simulator into its home
-
-Your existing `index.html` (the three.js browser simulator) is sitting loose in the root folder. Move it into `sim/`. That's its permanent home.
-
-After moving, double-click `index.html` from inside `sim/` — it should open in your browser and show the track. 
-
-> 🔍 **What you should see:** A top-down or 3D view of the IIT Bombay Techfest track — cones, ramps, the see-saw, and the pendulum area. This is your ground truth. Everything the robot does in simulation will be tested against this. Take a moment to study it.
-
----
-
-### Step 6 — Initialise Git
-
-In your terminal (inside `The Wreckers` folder), run:
-
-1. `git init` — starts a Git repository in the folder.
-2. Create a file called `.gitignore` in the root. In it, write these lines (one per line): `.venv/`, `logs/`, `__pycache__/`, `*.pyc`, `.env`. This tells Git to ignore generated and secret files.
-3. `git add .` — stages everything.
-4. `git commit -m "Phase 1: project skeleton"` — saves your first snapshot. 🎉
-
----
-
-### Step 7 — Get a free API key
-
-For JARVIS mode you'll need an LLM. We're using free tiers for now.
-
-**Option A — Gemini (recommended):**
-- Go to [https://aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-- Sign in with your Google account.
-- Click **"Create API key"**.
-- Copy the key somewhere safe (a notepad, NOT inside your code or Git).
-
-**Option B — Groq (backup):**
-- Go to [https://console.groq.com](https://console.groq.com)
-- Sign up for free.
-- Go to **API Keys** and create one.
-
-Create a file called `.env` in the root of your project. Write this inside it:
-```
-GEMINI_API_KEY=paste_your_key_here
-GROQ_API_KEY=paste_your_key_here
-```
-
-The `.gitignore` you just created already excludes `.env`, so this secret never gets accidentally committed. 
-
-> ⚠️ **Watch out:** Never paste your API key directly into a `.py` file. Always read it from the environment. We'll set up the proper way to load it in a later phase.
-
----
-
-### Step 8 — The Hardware Abstraction Layer idea (READ THIS CAREFULLY)
+### 3. What Is the Hardware Abstraction Layer (HAL)?
 
 This is the most important concept in the whole project. Read it slowly.
 
-**The problem:** You have no motors, no IMU, no camera, no Raspberry Pi. But you need to write and test robot code *now*. How?
+**The problem:** You have no motors, no IMU, no camera, no Raspberry Pi — but you need to write and test robot code *now*. How?
 
-**The solution:** Every single piece of robot code — perception, planner, controller, safety, modes — will NEVER talk to hardware directly. Instead, it will only ever call four simple functions:
+**The solution:** Every single piece of robot code — perception, planner, controller, safety, modes — will **never** talk to hardware directly. Instead, it only ever calls these four simple functions:
 
-- `set_motor_speeds(left, right, back)` — tell the motors what to do
-- `read_imu()` — get the current tilt and acceleration
-- `get_camera_frame()` — get the current image
-- `read_battery()` — get the battery voltage
+```
+set_motor_speeds(left, right, back)   → tell the motors what to do
+read_imu()                            → get the current tilt and acceleration
+get_camera_frame()                    → get the current image
+shutdown()                            → safely stop everything
+```
 
-That's it. That is the **HAL interface** — four functions that everything goes through.
+That is the **HAL interface** — four functions that everything goes through.
 
-**The magic:** Right now, you will write **fake (simulated) versions** of these four functions. `get_camera_frame()` returns a pre-recorded image. `read_imu()` returns made-up numbers. `set_motor_speeds()` just prints what it would do. The rest of the robot code runs against these fakes and **has no idea it's not talking to real hardware**.
-
-Later, when the Pi arrives, you write **real versions** of the same four functions — real PWM signals, real IMU reads. The robot code doesn't change at all. You just swap which drivers sit behind the HAL.
+**The magic:**  
+Right now you will write **fake (simulated) versions** of these four functions. The rest of the robot code runs against the fakes and **has no idea it is not talking to real hardware**. Later, when the Pi arrives, you write **real versions** of the same four functions. The robot code does not change at all — you just swap which drivers sit behind the HAL.
 
 ```
   Robot brain code
@@ -172,64 +95,296 @@ Later, when the Pi arrives, you write **real versions** of the same four functio
        │
   ┌────┴────┐
   │         │
-Sim       Real
-drivers   drivers
-(now)    (later)
+ Sim      Real
+drivers  drivers
+(now)   (later)
 ```
 
-> 💡 This is why `src/hal/` and `src/drivers/` are two separate folders. `hal/` contains the interface (the four functions as a definition). `drivers/` contains two sets of implementations: one fake set for simulation, one real set for the Pi.
+### 4. What Are the Three Project Principles?
 
----
+Memorise these — they guide every decision from here on:
 
-## 4. Files and Folders to Create in This Phase
-
-| What | Where |
-|---|---|
-| All the folders in the structure above | `The Wreckers/` root |
-| `__init__.py` (empty) | Inside every `src/` subfolder |
-| `.gitkeep` (empty) | Inside `config/`, `web/`, `tests/`, `logs/`, `docs/` |
-| `.gitignore` | Root |
-| `.env` | Root (with your API keys) |
-| Move `index.html` → | `sim/index.html` |
-
----
-
-## 5. Things to Watch Out For / Common Mistakes
-
-| Mistake | How to avoid it |
-|---|---|
-| Using `pip install` instead of `uv add` | Always use `uv add` for this project. It updates `pyproject.toml` and the lockfile correctly. |
-| Forgetting `__init__.py` in `src/` subfolders | Without it, Python can't import from that folder. Add an empty one to every `src/` subfolder. |
-| Putting your API key in a `.py` file | Use `.env` only. It's already in `.gitignore`. |
-| Committing the `.env` file | Make sure `.env` is in `.gitignore` BEFORE you do `git add .` |
-| Skipping the HAL concept | Seriously, re-read Step 8. Every architectural decision later depends on it. |
-| Moving `index.html` and breaking relative paths | Open `sim/index.html` in the browser after moving and check the track still renders. If assets are missing, they may need to move too. |
-
----
-
-## 6. How You'll Know Phase 1 Is Successful ✅
-
-You should be able to answer **yes** to all of these:
-
-- [ ] `uv --version`, `git --version`, `python --version` all print version numbers in your terminal.
-- [ ] VS Code is open on the `The Wreckers` folder and shows the full folder tree in the Explorer panel.
-- [ ] The VS Code Python interpreter is set to the `.venv` one.
-- [ ] You can see all the folders (`config/`, `src/`, `src/hal/`, etc.) in the Explorer.
-- [ ] `sim/index.html` opens in your browser and shows the track. 🏁
-- [ ] `git log` shows at least one commit: *"Phase 1: project skeleton"*.
-- [ ] `.env` exists with your API key(s), and `.gitignore` contains `.env`.
-- [ ] You can explain the HAL idea in one sentence to yourself.
-
----
-
-## 🎯 Your Goal
-
-When all the checkboxes above are ticked, say **"Phase 1 done"** and I'll give you Phase 2 — where we write the HAL interface and the first fake drivers, and run the very first unit test. 🚀
-
----
-
-*Remember the three principles:*
-1. **Safety before speed** — the kill switch is always first.
-2. **No feature without a test** — if it isn't tested, it doesn't exist.
+1. **Safety before speed** — the hardware kill switch works first, in every mode.
+2. **No feature without a test** — if it is not tested, it does not exist.
 3. **Every run is logged** — so we can learn from every mistake.
 
+---
+
+## 🪜 Step-by-Step Instructions
+
+---
+
+### Step 1 — Check your tools are installed
+
+Open a terminal (PowerShell). Check these one by one:
+
+```
+python --version      ← should print Python 3.11 or newer (you have 3.13 ✅)
+uv --version          ← should print a version number
+git --version         ← should print a version number
+code --version        ← should print a VS Code version
+```
+
+**If `uv` is missing:**  
+Go to https://docs.astral.sh/uv/ and follow the Windows install (one `winget` command).
+
+**If `git` is missing:**  
+Download from https://git-scm.com.
+
+**If VS Code is missing:**  
+Download from https://code.visualstudio.com.
+
+> ⚠️ From now on, always use `uv add` to install packages — not bare `pip install`. `pip install` skips `pyproject.toml` and breaks your reproducible environment.
+
+---
+
+### Step 2 — Open your project in VS Code
+
+1. In VS Code → **File → Open Folder** → open `The-Wreckers`.
+2. Open the Extensions panel (Ctrl+Shift+X). Install: **Python** and **Pylance**.
+3. In the bottom-left corner of VS Code, click the Python interpreter selector. Choose the interpreter that ends in `.venv\Scripts\python.exe`.
+
+> This tells VS Code to use your project's isolated Python, not your system one.
+
+---
+
+### Step 3 — Create the project folder structure
+
+This is the most important step of this phase. You are creating a set of folders that represent the **whole robot's brain** — empty now, but their names and layout express the architecture.
+
+Here is the exact structure to create:
+
+```
+The-Wreckers/
+├── README.md               ← already exists
+├── pyproject.toml          ← already exists
+├── .env                    ← already exists (fill in keys in Step 5)
+├── .gitignore              ← already exists
+├── phases/                 ← already exists (you are reading this file from here)
+│
+├── config/                 ← one settings file will live here later
+│   └── .gitkeep
+│
+├── src/                    ← all robot Python code lives here
+│   ├── perception/         ← camera, cone detection, pendulum watching
+│   │   └── __init__.py
+│   ├── planner/            ← decides where to go and how fast
+│   │   └── __init__.py
+│   ├── controller/         ← turns "go forward" into 3 wheel speeds
+│   │   └── __init__.py
+│   ├── safety/             ← limits, watchdog, emergency stop
+│   │   └── __init__.py
+│   ├── hal/                ← Hardware Abstraction Layer interface
+│   │   └── __init__.py
+│   ├── drivers/            ← SimDriver now, RealDriver later
+│   │   └── __init__.py
+│   ├── modes/              ← Normal, JARVIS, Remote, Test
+│   │   └── __init__.py
+│   ├── api/                ← FastAPI server + WebSocket handler
+│   │   └── __init__.py
+│   └── llm_bridge/         ← talks to Gemini/Groq, validates reply
+│       └── __init__.py
+│
+├── web/                    ← the phone app (HTML + JS)
+│   └── .gitkeep
+├── sim/                    ← move index.html here
+│   └── index.html          ← your existing three.js track simulator
+├── tests/                  ← unit tests (one file per module)
+│   └── .gitkeep
+├── logs/                   ← run logs (never commit these)
+│   └── .gitkeep
+└── docs/                   ← engineering notes and diagrams
+    └── .gitkeep
+```
+
+**Run this in PowerShell** (inside `The-Wreckers` folder):
+
+```
+PSEUDOCODE for folder creation — read it, understand it, then run:
+(This one is a shell script, not Python — but the idea is the same:
+ loop over a list of paths, create each one, add a placeholder file)
+
+--- CREATE src/ SUBFOLDERS ---
+For each folder in:
+    src\perception, src\planner, src\controller, src\safety,
+    src\hal, src\drivers, src\modes, src\api, src\llm_bridge
+
+    Create the directory (if it doesn't exist)
+    Create an empty __init__.py inside it
+
+--- CREATE OTHER FOLDERS ---
+For each folder in:
+    config, web, tests, logs, docs
+
+    Create the directory (if it doesn't exist)
+    Create an empty .gitkeep inside it
+```
+
+The actual PowerShell commands to run:
+
+```powershell
+$src = "src\perception","src\planner","src\controller","src\safety",
+       "src\hal","src\drivers","src\modes","src\api","src\llm_bridge"
+foreach ($d in $src) {
+    New-Item -ItemType Directory -Force $d | Out-Null
+    New-Item -ItemType File -Force "$d\__init__.py" | Out-Null
+}
+foreach ($d in "config","web","tests","logs","docs") {
+    New-Item -ItemType Directory -Force $d | Out-Null
+    New-Item -ItemType File -Force "$d\.gitkeep" | Out-Null
+}
+Write-Host "Done! ✅"
+```
+
+> ⚠️ **Watch out:** Do NOT put any code in these files yet. They are placeholders only. The goal is the structure, not the content.
+
+> 💡 **Why `__init__.py`?** It tells Python "this folder is a package I can import from." Without it, `from src.hal.interface import HardwareInterface` would fail.
+
+> 💡 **Why `.gitkeep`?** Git ignores empty folders. A `.gitkeep` (empty file) holds the folder's place in Git history.
+
+---
+
+### Step 4 — Move the simulator into its home
+
+Your `index.html` (the three.js browser simulator) is already inside `sim/`. Good.
+
+If it is still in the root, move it to `sim/` now.
+
+Then **double-click `sim/index.html`** — it should open in your browser and show the IIT Bombay Techfest track. 🏁
+
+> 🔍 **What you should see:** A view of the track — cones, ramps, the see-saw, and the pendulum area. This is your ground truth. Everything the robot does in simulation will be tested against this. Take a moment to study it.
+
+---
+
+### Step 5 — Fill in your API key
+
+Open `.env` in VS Code. It currently says `paste_your_key_here`. Replace it with a real key.
+
+**Option A — Gemini (recommended, free):**
+
+```
+PSEUDOCODE for getting a Gemini API key:
+
+1. Go to: https://aistudio.google.com/apikey
+2. Sign in with your Google account
+3. Click "Create API key"
+4. Copy the key (starts with "AIza...")
+5. Paste it into .env:
+   GEMINI_API_KEY=AIzaYourActualKeyHere
+```
+
+**Option B — Groq (backup, also free):**
+
+```
+PSEUDOCODE for getting a Groq API key:
+
+1. Go to: https://console.groq.com
+2. Sign up for free
+3. Go to "API Keys" → "Create API key"
+4. Paste it into .env:
+   GROQ_API_KEY=gsk_YourActualKeyHere
+```
+
+> ⚠️ **CRITICAL:** Run `git status` right now. `.env` should appear under "Untracked files" (meaning Git is ignoring it because of `.gitignore`). If you ever see `.env` under "Changes to be committed" — STOP. Do not commit it. Your API key would go public.
+
+---
+
+### Step 6 — Initialise Git and make your first commit
+
+```
+PSEUDOCODE for first Git commit:
+
+1. Tell Git who you are (first time only):
+       git config --global user.name "Your Name"
+       git config --global user.email "your@email.com"
+
+2. Initialise the repository (if not done already):
+       git init
+
+3. Stage everything:
+       git add .
+
+4. Verify .env is NOT staged:
+       git status
+       ← look for .env — it must NOT be listed under "Changes to be committed"
+
+5. If .env is not staged, commit:
+       git commit -m "Phase 1: project skeleton"
+
+6. Celebrate 🎉
+```
+
+> ⚠️ **Watch out:** If `git init` says "Reinitialized existing Git repository" that is fine — it means Git was already set up. Just proceed with `git add` and `git commit`.
+
+---
+
+### Step 7 — Write a one-line README
+
+Open `README.md`. It was empty before but your mentor already added a description. Open it in VS Code and read it. Then add one personal line at the top — something like who your team is and when the competition is. Make it yours.
+
+---
+
+## 📁 Files Created in This Phase
+
+| File | What It Contains |
+|------|-----------------|
+| `src/*/____init__.py` | Empty — marks each folder as a Python package |
+| `config/.gitkeep` | Empty — holds the folder in Git |
+| `web/.gitkeep` | Empty — holds the folder in Git |
+| `tests/.gitkeep` | Empty — holds the folder in Git |
+| `logs/.gitkeep` | Empty — holds the folder in Git |
+| `docs/.gitkeep` | Empty — holds the folder in Git |
+| `.env` | Your real API key (NEVER commit this!) |
+| `README.md` | Updated project description |
+
+---
+
+## ⚠️ Common Mistakes to Watch Out For
+
+| Mistake | Why It's Bad | How to Avoid It |
+|---------|-------------|-----------------|
+| Using `pip install` instead of `uv add` | Skips `pyproject.toml`, breaks reproducibility | Always use `uv add package-name` |
+| Forgetting `__init__.py` in `src/` subfolders | Python can't import from that folder | Add an empty one to every `src/` subfolder |
+| Putting your API key directly in a `.py` file | Key leaks to GitHub | Use `.env` only |
+| Committing `.env` | Your key goes public — you may get charged | Check `git status` before every `git commit` |
+| Skipping the HAL concept | Every architecture decision later depends on it | Re-read Step 3 from the concepts section |
+
+---
+
+## ✅ Phase 1 Success Checklist
+
+You are done when you can check **ALL** of these:
+
+- [ ] 🟢 `uv --version`, `git --version`, `python --version` all print versions
+- [ ] 🟢 VS Code is open on `The-Wreckers` with `.venv` Python selected
+- [ ] 🟢 All folders from the structure above exist in the VS Code Explorer panel
+- [ ] 🟢 `sim/index.html` opens in the browser and shows the track
+- [ ] 🟢 `.env` has your real API key — not `paste_your_key_here`
+- [ ] 🟢 `git status` shows `.env` is NOT tracked
+- [ ] 🟢 `git log` shows at least one commit: *"Phase 1: project skeleton"*
+- [ ] 🟢 You can explain the HAL idea in one sentence to yourself
+
+---
+
+## 🎊 Phase 1 Celebration
+
+You just created the skeleton of a real robotics project. Every serious software project — from satellites to game engines — starts with exactly this: clean structure, controlled environment, version control, and a clear architecture idea.
+
+You are not writing "beginner code." You are building a system. That mindset difference matters. 🏆
+
+---
+
+## 🎉 When You Are Done
+
+Say **"Phase 1 done"** and I'll give you **Phase 2 — The HAL Interface & Fake Drivers** ⚡
+
+In Phase 2 you will:
+- Write the `HardwareInterface` abstract base class
+- Write `SimDriver` — fake motors, fake IMU, fake camera
+- Run your **first passing unit test**
+
+This is where the robot brain first comes to life — in simulation, on your laptop, with no hardware needed. 🤖
+
+---
+
+*Phase 1 — last updated: Phase 1*
