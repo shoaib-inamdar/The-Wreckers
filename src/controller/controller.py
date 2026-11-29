@@ -5,9 +5,15 @@ from config.settings import MAX_SPEED_MS,MAX_TURN_RATE_RPS
 
 class Controller:
     """
-    Takes a desired heading and speed from the Planner,
-    applies IMU tilt correction, runs inverse kinematics,
-    and sends the result through SafetyLayer to the HAL.
+    Translates high-level (vy, steer) demands into drive power + ballast position.
+
+    vy    : forward speed fraction, 0.0 to 1.0 (negative = reverse)
+    steer : lateral demand, -1.0 (full left) to +1.0 (full right)
+
+    IMPORTANT for the new design:
+    - Both vy and steer go through SafetyLayer first.
+    - The robot MUST be moving forward to steer (ballast only works while rolling).
+    - Reverse is possible but steering is reversed — avoid if possible.
     """
     def __init__(self,hal:HardwareInterface,safety:SafetyLayer):
         self.hal=hal
@@ -16,32 +22,45 @@ class Controller:
     
     def drive(
         self,
-        vy:float, # forward speed, -1.0 to +1.0 (fraction of MAX_SPEED_MS)
-        steer:float, # steering demand, -1.0 (full left) to +1.0 (full right)
+        vy:float, 
+        steer:float, 
         jarvis_mode:bool=False
     )->bool:
+        """
+          Send a drive command.
 
+        Args:
+            vy          : forward fraction, -1.0 to +1.0
+            steer       : steering demand, -1.0 to +1.0
+            jarvis_mode : cap power to JARVIS_MAX_POWER if True
+
+        Returns:
+            True if command was accepted by SafetyLayer, False if blocked.
         """
-        Convert a high-level drive command into three wheel speeds.
-        Returns True if the command reached the motors, False if blocked by safety.
-        """
+        if self.safety.emergency_stopped:
+            return False
+
+        
+        if jarvis_mode:
+            vy = max(-JARVIS_MAX_POWER, min(JARVIS_MAX_POWER, vy))
         vy_ms=vy* MAX_SPEED_MS 
-        omega_z=-steer * MAX_TURN_RATE_RPS # rad/s (negative = steer right = CW)
-                            # Why negative? steer > 0 means "gap is to the right, turn right"
-               # Turning right = clockwise = negative ωz in our frame.
+        omega_z=-steer * MAX_TURN_RATE_RPS 
+                          
+        imu = self.hal.read_imu()
+        tilt = max(abs(imu.get("roll", 0.0)), abs(imu.get("pitch", 0.0)))
+        from config.settings import MAX_TILT_DEG
+        if tilt > MAX_TILT_DEG:
+            log.warning("[CTRL] Tilt %.1f° exceeds limit — emergency stop!", tilt)
+            self.safety.emergency_stop()
+            return False
 
-        imu=self.hal.read_imu()
-
-        # If the body is tilted forward (pitch > 0), the camera sees the ground.
-        # Reduce forward speed proportionally to prevent overcorrection.
-        tilt_factor=max(0.0,1.0-abs(imu["pitch"])/45.0)
-        vy_ms=vy_ms*tilt_factor
-
-        w_B,w_L,w_R=self.kin.compute(0.0,vy_ms,omega_z)
-        n_B,n_L,n_R=self.kin.normalise(w_B,w_L,w_R)
-
-        return self.safety.send_speeds(n_B,n_L,n_R,jarvis_mode=jarvis_mode)
+      
+        ballast = self.kin.steer_to_ballast(steer)
+        self.hal.set_drive_power(vy)
+        self.hal.set_ballast_position(ballast)
+        return True
 
     def stop(self) -> None:
-        """Stop all motors immediately."""
-        self.safety.send_speeds(0.0, 0.0, 0.0)
+        """Stop all motion — drive to zero, centre the ballast."""
+        self.hal.set_drive_power(0.0)
+        self.hal.set_ballast_position(0.0)

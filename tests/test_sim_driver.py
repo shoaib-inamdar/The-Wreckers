@@ -1,39 +1,48 @@
+
+import pytest
+import math
 from src.drivers.sim_driver import SimDriver
 
 
-def test_set_motor_speeds_stores_values():
-    """set_motor_speeds() must remember the values it was given."""
-    sim = SimDriver()
-    sim.set_motor_speeds(0.5, -0.3, 0.0)
-    assert sim.last_speeds == (0.5, -0.3, 0.0)
+@pytest.fixture
+def sim():
+    """Create a fresh SimDriver for every test."""
+    return SimDriver()
 
 
-def test_read_imu_returns_correct_structure():
-    """read_imu() must return a dict with the right keys and gravity on az."""
-    sim = SimDriver()
-    imu = sim.read_imu()
-
-    assert isinstance(imu, dict)      
-    assert "pitch" in imu             
-    assert imu["pitch"] == 0.0         
-    assert imu["az"] == 9.81           
+def test_initial_speed_is_zero(sim):
+    assert sim.current_speed_ms == pytest.approx(0.0)
 
 
-def test_get_camera_frame_correct_shape():
-    """get_camera_frame() must return a valid 640×480 RGB uint8 array."""
-    sim = SimDriver()
-    frame = sim.get_camera_frame()
+def test_full_power_reaches_cruise_speed(sim):
+    from config.settings import CRUISE_SPEED_MS
 
-    assert frame is not None
-    assert frame.shape == (480, 640, 3)   
-    assert frame.dtype.name == "uint8"    
+    sim.set_drive_power(1.0)
+
+    assert sim.current_speed_ms == pytest.approx(
+        CRUISE_SPEED_MS,
+        rel=0.01
+    )
 
 
-def test_shutdown_zeros_all_motors():
-    """shutdown() must stop all motors even if they were running."""
-    sim = SimDriver()
-    sim.set_motor_speeds(1.0, 1.0, 1.0)
-    assert sim.last_speeds == (1.0, 1.0, 1.0)
+def test_zero_ballast_gives_zero_lean(sim):
+    sim.set_ballast_position(0.0)
+
+    assert sim.lean_angle_deg == pytest.approx(
+        0.0,
+        abs=0.01
+    )
+
+
+def test_full_right_ballast_leans_right(sim):
+    sim.set_ballast_position(1.0)
+
+    assert sim.lean_angle_deg > 0.0
+
+
+def test_shutdown_zeros_speed(sim):
+    sim.set_drive_power(0.8)
 
     sim.shutdown()
-    assert sim.last_speeds == (0.0, 0.0, 0.0)
+
+    assert sim.current_speed_ms == pytest.approx(0.0)

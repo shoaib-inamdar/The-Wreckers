@@ -1,92 +1,90 @@
-import time
-from src.hal.interface import HardwareInterface
 
-MAX_SPEED=1.0
-JARVIS_MAX_SPEED=0.6
-MAX_TILT_DEG=45.0
-WATCHDOG_MS=300
+import time
+import logging
+
+from src.hal.interface import HardwareInterface
+from config.settings import MAX_TILT_DEG, WATCHDOG_MS
+
+log = logging.getLogger(__name__)
+
 
 class SafetyLayer:
     """
-    The only code allowed to call set_motor_speeds() on the HAL.
-    Every motor command from every mode must pass through here.
+    Gate between Controller and HAL.
+    All motor commands must pass through here.
+    Monitors tilt and watchdog timer.
     """
-    def __init__(self,hal:HardwareInterface):
-        self.hal=hal
-        self.last_command_time=time.monotonic()
 
-        self.emergency_stopped=False
-        print("[SAFETY] SafetyLayer ready.")
+    def __init__(self, hal: HardwareInterface):
+        self.hal = hal
+        self.emergency_stopped = False
+        self.last_command_time = time.monotonic()
 
-    def send_speeds(self,wheel_b:float,wheel_l:float,wheel_r:float,jarvis_mode:bool=False)->bool:
-        """Validate and forward motor speeds to the HAL.
-        Returns True if the command was sent, False if it was blocked."""
+        log.info("[SAFETY] SafetyLayer ready.")
 
-        if self.emergency_stopped is True:
-            print("Warning")
-            return False
-        
-        if not self._check_watchdog():
-            return False
+    def emergency_stop(self) -> None:
+        """Immediately stop drive and ballast motors."""
 
-        limit = JARVIS_MAX_SPEED if jarvis_mode else MAX_SPEED
+        self.hal.set_drive_power(0.0)
+        self.hal.set_ballast_position(0.0)
 
-        wheel_b = max(-limit, min(+limit, wheel_b))
-        wheel_l = max(-limit, min(+limit, wheel_l))
-        wheel_r = max(-limit, min(+limit, wheel_r))
+        self.emergency_stopped = True
 
-        if not self._check_tilt():
-            return False
-        
-        self.last_command_time=time.monotonic()
+        log.warning(
+            "[SAFETY] EMERGENCY STOP — all motors stopped."
+        )
 
-        self.hal.set_motor_speeds(wheel_b,wheel_l,wheel_r)
-        return True
+    def reset(self) -> None:
+        """Clear emergency stop state."""
 
-    def emergency_stop(self)->None:
-        """Immediately stop all motors and latch the fault.
-        The robot will not move again until reset() is called."""
+        self.emergency_stopped = False
+        self.last_command_time = time.monotonic()
 
-        self.hal.set_motor_speeds(0.0,0.0,0.0)
-        self.emergency_stopped=True
-        print("[SAFETY] ⚠️  EMERGENCY STOP — motors zeroed, fault latched.")
+        log.info("[SAFETY] Fault cleared — ready.")
 
-    
-    def reset(self)->None:
-        """Clear the latched emergency stop so normal operation can resume.
-        Only call this after the fault has been investigated."""
+    def tick(self) -> None:
+        """
+        Call regularly (e.g. every 50 ms) to let watchdog fire.
+        """
 
-        self.emergency_stopped=False
-        self.last_command_time=time.monotonic()
-        print("[SAFETY] Fault cleared — ready to resume.")
+        if self.emergency_stopped:
+            return
 
-    def tick(self)->None:
-        """Call this regularly (e.g. every 50 ms) to let the watchdog fire
-        if no commands have arrived."""
-        self._check_watchdog()
+        elapsed_ms = (
+            time.monotonic() - self.last_command_time
+        ) * 1000
 
-    def _check_watchdog(self)->bool:
-        """Returns True if commands are arriving on time.
-        Returns False (and stops motors) if too much time has passed."""
-
-        elapsed_ms=(time.monotonic()-self.last_command_time)*1000
         if elapsed_ms > WATCHDOG_MS:
-            self.hal.set_motor_speeds(0.0, 0.0, 0.0)
-            print(f"[SAFETY] Watchdog fired after {elapsed_ms:.0f} ms — motors stopped.")
-            return False
-        
-        return True
 
-    def _check_tilt(self)-> bool:
-        """ Returns True if the body tilt is within the safe limit.
-        Returns False (and triggers emergency stop) if tilt is too high."""
+            self.hal.set_drive_power(0.0)
 
-        imu=self.hal.read_imu()
-        tilt=max(abs(imu["roll"]),abs(imu["pitch"]))
-        if tilt > MAX_TILT_DEG:
+            log.warning(
+                "[SAFETY] Watchdog fired (%.0f ms) — drive stopped.",
+                elapsed_ms
+            )
+
+    def set_drive_power(self, power: float) -> None:
+        """Send safe drive command."""
+
+        if self.emergency_stopped:
+            return
+
+        if abs(self.hal.read_imu()["roll"]) > MAX_TILT_DEG:
             self.emergency_stop()
-            print(f"[SAFETY] Tilt limit exceeded ({tilt:.1f}°) — emergency stop.")
-            return False
+            return
 
-            
-        return True
+        power = max(-1.0, min(1.0, power))
+
+        self.hal.set_drive_power(power)
+        self.last_command_time = time.monotonic()
+
+    def set_ballast_position(self, position: float) -> None:
+        """Send safe ballast command."""
+
+        if self.emergency_stopped:
+            return
+
+        position = max(-1.0, min(1.0, position))
+
+        self.hal.set_ballast_position(position)
+        self.last_command_time = time.monotonic()
