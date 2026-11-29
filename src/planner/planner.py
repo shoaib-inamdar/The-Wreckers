@@ -1,36 +1,133 @@
-from src.perception.result import PerceptionResult
 
-# How aggressively to steer toward the gap centre.
-# 1.0 = one pixel of error = 1/320 of full steering.
-STEER_GAIN = 1.0 / 320.0
+"""
+Planner — converts perception results into (vy, steer) drive commands.
 
-NORMAL_SPEED   = 0.5    # forward speed fraction when cones are visible
-CAUTIOUS_SPEED = 0.25   # slower when gap is narrow or no cones visible
-NARROW_GAP_PX  = 100    # gap width (pixels) below which we slow down
+Perception dict schema
+----------------------
+{
+    "cones": [
+        {"color": "red"|"yellow", "cx": float, "cy": float, "area": float},
+        ...
+    ],
+    "gap_center_x": float   # normalised -1..+1; 0 = image centre
+}
+
+Output
+------
+(vy: float, steer: float)
+    vy    — forward speed, 0.0–1.0 (caller sets sector speed)
+    steer — lateral demand, -1.0 (full left) to +1.0 (full right)
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+
+DEAD_BAND = 0.05
 
 
 class Planner:
     """
-    Reads a PerceptionResult and decides the robot's next move.
-    Outputs (vy, steer) — both in -1.0 to +1.0 range.
-    The Controller turns these into wheel speeds.
+    Proportional cone-following planner.
+
+    The planner does **not** know about the physical ballast; it outputs a
+    normalised steer in [-1, 1].  The CourseNavigator feeds that through a
+    SteeringSmoother before sending it to the Controller.
     """
 
-    def plan(self, result: PerceptionResult) -> tuple[float, float]:
+    def __init__(self, base_speed: float = 0.7) -> None:
         """
-        Decide forward speed and steering from perception.
-        Returns (vy, steer):
-            vy    — forward speed fraction, 0.0 = stopped, +1.0 = full ahead
-            steer — steering fraction, -1.0 = full left, +1.0 = full right
-        """
-        if not result.cones_detected:
-            # No cones visible — drive slowly straight and hope to find them
-            return (CAUTIOUS_SPEED, 0.0)
+        Parameters
+        ----------
+        base_speed : float
+            Default forward speed returned when no sector override is active.
+        """ 
+        if not 0.0 <= base_speed <= 1.0:
+            raise ValueError("base_speed must be between 0.0 and 1.0")
 
-        # steering_error: +ve = gap is right → steer right (+steer)
-        steer = result.steering_error * STEER_GAIN
+        self._base_speed = base_speed
+
+    def plan(self, perception: dict[str, Any]) -> tuple[float, float]:
+        """
+       ompute (vy, steer) from a perception result.
+
+        Parameters
+        ----------
+        perception : dict
+            See module docstring for schema.
+
+        Returns
+        -------
+        (vy, steer) : tuple[float, float]
+        """
+
+        cones = perception.get("cones", [])
+        gap_cx = float(perception.get("gap_center_x", 0.0))
+
+        red_cones = [
+            cone for cone in cones
+            if cone.get("color") == "red"
+        ]
+
+        yellow_cones = [
+            cone for cone in cones
+            if cone.get("color") == "yellow"
+        ]
+
+        steer = self._compute_steer(
+            red_cones,
+            yellow_cones,
+            gap_cx
+        )
+
+        vy = self._base_speed
+
+        return vy, steer
+
+    def _compute_steer(
+        self,
+        red_cones: list[dict],
+        yellow_cones: list[dict],
+        gap_cx: float,
+    ) -> float:
+        """
+        Core steering logic.
+
+        Priority (highest first):
+          1. Both red and yellow present → steer toward gap centre.
+          2. Red only  → steer left  (negative).
+          3. Yellow only → steer right (positive).
+          4. No cones   → use gap_center_x; if also zero, steer=0.
+
+        """
+
+        if red_cones and yellow_cones:
+            steer = gap_cx
+
+        elif red_cones:
+            closest = max(
+                red_cones,
+                key=lambda cone: cone.get("area", 0.0)
+            )
+
+            cx = float(closest.get("cx", 0.0))
+            steer = -cx
+
+        elif yellow_cones:
+            closest = max(
+                yellow_cones,
+                key=lambda cone: cone.get("area", 0.0)
+            )
+
+            cx = float(closest.get("cx", 0.0))
+            steer = -cx
+
+        else:
+            steer = gap_cx
+        if abs(steer) < DEAD_BAND:
+            steer = 0.0
+
         steer = max(-1.0, min(1.0, steer))
 
-        vy = CAUTIOUS_SPEED if result.gap_width < NARROW_GAP_PX else NORMAL_SPEED
-
-        return (vy, steer)
+        return steer

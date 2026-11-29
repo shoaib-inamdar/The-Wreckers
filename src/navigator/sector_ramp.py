@@ -1,52 +1,66 @@
-import logging
-from src.perception.result import PerceptionResult
-from src.controller.controller import Controller
-from src.safety.safety_layer import SafetyLayer
+
+"""
+Ramp sector navigator (15–35 m, 11–51 s).
+
+Reduced speed for the incline.  If the IMU pitch exceeds 15 degrees,
+speed drops further to 0.3 to prevent the robot from charging the ramp.
+Lateral cone-following is unchanged.
+"""
+
+from __future__ import annotations
+
 from src.planner.planner import Planner
 
-log = logging.getLogger(__name__)
 
-RAMP_APPROACH_SPEED = 0.4   # slow down before the ramp
-RAMP_CLIMB_SPEED    = 0.5   # steady power while climbing
-RAMP_PITCH_THRESHOLD = 5.0  # degrees — above this we're on the ramp
-MAX_TILT_ABORT = 40.0       # degrees — abort if dangerous sideways tilt
+class SectorRamp:
+    """Navigate the inclined ramp sector."""
 
+    SPEED_NORMAL: float = 0.5
+    SPEED_STEEP: float = 0.3
+    PITCH_THRESHOLD_DEG: float = 15.0
 
-class RampSector:
-    """
-    Sector 2 (15–35 m): Step-Up Ramps (heights 0.2 / 0.4 / 0.8 ft).
-    Cones funnel through gates on the ramps too — keep cone-following active.
-    Uses MPU-6050 pitch to detect ramp and adjust speed.
-    """
+    def __init__(self, controller=None) -> None:
+        """
+        Initialize ramp navigator.
 
-    def __init__(self, controller: Controller, safety: SafetyLayer):
-        self.controller  = controller
-        self.safety      = safety
-        self._planner    = Planner()
-        self._on_ramp    = False
-        self._ramp_count = 0
+        Args:
+            controller: Optional injected Controller reference.
+        """
+        self._controller = controller
+        self._planner = Planner(base_speed=self.SPEED_NORMAL)
 
-    def run(self, perception: PerceptionResult, imu: dict) -> None:
-        pitch = imu.get("pitch", 0.0)
-        roll  = imu.get("roll",  0.0)
+    def process(self, frame: dict) -> dict:
+        """
+        Process frame and generate ramp navigation commands.
 
-        # Safety: abort if tilting sideways too much (falling off the ramp)
-        if abs(roll) > MAX_TILT_ABORT:
-            log.warning("[RAMP] Dangerous roll %.1f° — emergency stop!", roll)
-            self.safety.emergency_stop()
-            return
+        Args:
+            frame: Dictionary containing perception and IMU data.
 
-        # Always get steering from perception (cones are everywhere)
+        Returns:
+            {
+                "sector": "ramp",
+                "vy": float,
+                "steer": float
+            }
+        """
+        perception = frame.get(
+            "perception",
+            {
+                "cones": [],
+                "gap_center_x": 0.0
+            }
+        )
+        imu = frame.get("imu", {})
+        pitch_deg = float(imu.get("pitch_deg", 0.0))
+
         _, steer = self._planner.plan(perception)
-
-        if abs(pitch) > RAMP_PITCH_THRESHOLD:
-            if not self._on_ramp:
-                self._on_ramp = True
-                self._ramp_count += 1
-                log.info("[RAMP] Ramp %d detected (pitch=%.1f°) — climbing.", self._ramp_count, pitch)
-            self.controller.drive(vy=RAMP_CLIMB_SPEED, steer=steer)
+        if abs(pitch_deg) > self.PITCH_THRESHOLD_DEG:
+            vy = self.SPEED_STEEP
         else:
-            if self._on_ramp:
-                self._on_ramp = False
-                log.info("[RAMP] Ramp %d cleared.", self._ramp_count)
-            self.controller.drive(vy=RAMP_APPROACH_SPEED, steer=steer)
+            vy = self.SPEED_NORMAL
+
+        return {
+            "sector": "ramp",
+            "vy": vy,
+            "steer": steer
+        }
