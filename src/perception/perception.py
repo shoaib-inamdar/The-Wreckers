@@ -2,6 +2,7 @@ import cv2
 import numpy as np
 import logging
 from src.perception.result import ConeDetection, PerceptionResult
+from src.perception.stabilizer import CameraStabilizer
 
 log=logging.getLogger(__name__)
 
@@ -26,21 +27,29 @@ class Perception:
     """
 
     def __init__(self):
+        self._stabilizer = CameraStabilizer(rotation_scale=0.8)
         log.info("[PERCEPTION] Ready — RED=right, YELLOW=left")
 
 
-    def process(self, frame: np.ndarray) -> PerceptionResult:   # BUG FIX: was missing "frame" parameter!
+    def process(self, frame: np.ndarray, imu: dict | None = None) -> PerceptionResult:   # BUG FIX: was missing "frame" parameter!
         """
-        Detect cones in a BGR image.
+        Detect cones in a BGR image, with optional IMU-driven stabilization.
 
         Args:
             frame: numpy array (H, W, 3) BGR uint8
+            imu:   optional IMU dict with key "pitch" (degrees).
+                   When provided the frame is rotated to compensate for pendulum tilt
+                   before cone detection, giving more reliable results on the ramp.
 
         Returns:
             PerceptionResult with all detected cones and gap metrics.
         """
         if frame is None or frame.size == 0:
             return PerceptionResult(cones=[], image_width=640)
+
+        # ── Stabilize if IMU data available ──────────────────────────────────
+        if imu is not None:
+            frame = self._stabilizer.stabilize(frame, pitch_deg=imu.get("pitch", 0.0))
 
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         h, w = frame.shape[:2]

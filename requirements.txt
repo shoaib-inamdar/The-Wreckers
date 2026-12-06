@@ -11,3 +11,4 @@ smbus2
 pyserial 
 matplotlib
 RPLCD 
+pygame 

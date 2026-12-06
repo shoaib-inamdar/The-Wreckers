@@ -167,6 +167,36 @@
 
 <body>
 
+  <!-- ══════════════ REMOTE KILL SWITCH PILL ══════════════ -->
+  <div id="kill-pill" style="
+      position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+      z-index: 9999;
+      background: #1a0000;
+      border: 2px solid #ff4444;
+      border-radius: 999px;
+      padding: 6px 20px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 0 18px rgba(255,60,60,0.45);
+      font-size: 0.82rem; color: #fff;
+      cursor: default;
+      user-select: none;
+  ">
+    <span id="kill-status" style="color:#f87171;">◉ KILL ARM: OFF</span>
+    <button id="kill-arm-btn" onclick="armKill()" style="
+        background:#991111; border:none; border-radius:999px;
+        color:#fff; padding:4px 14px; font-size:0.78rem; cursor:pointer;
+        font-weight:bold; letter-spacing:0.5px;">
+      ARM
+    </button>
+    <button id="kill-fire-btn" onclick="fireKill()" disabled style="
+        background:#444; border:none; border-radius:999px;
+        color:#888; padding:4px 14px; font-size:0.78rem; cursor:not-allowed;
+        font-weight:bold; letter-spacing:0.5px;" title="Arm first, then fire">
+      🔴 KILL
+    </button>
+  </div>
+  <!-- ════════════════════════════════════════════════════ -->
+
   <div id="status-bar">
     <span id="conn-status">● CONNECTING…</span>
     <span id="mode-label">Mode: —</span>
@@ -406,6 +436,65 @@ connectJarvis();
     
     connectCtrl();
     connectCamera();
+
+    // ══ REMOTE KILL SWITCH ══════════════════════════════════════════════
+    let _killArmed = false;
+    let _killArmTimer = null;
+
+    function armKill() {
+      if (_killArmed) {
+        // Disarm
+        _killArmed = false;
+        clearTimeout(_killArmTimer);
+        document.getElementById("kill-status").textContent = "◉ KILL ARM: OFF";
+        document.getElementById("kill-status").style.color = "#f87171";
+        document.getElementById("kill-arm-btn").textContent = "ARM";
+        document.getElementById("kill-arm-btn").style.background = "#991111";
+        document.getElementById("kill-fire-btn").disabled = true;
+        document.getElementById("kill-fire-btn").style.background = "#444";
+        document.getElementById("kill-fire-btn").style.color = "#888";
+        document.getElementById("kill-fire-btn").style.cursor = "not-allowed";
+        return;
+      }
+      // Arm — auto-disarm after 10 seconds if not fired
+      _killArmed = true;
+      document.getElementById("kill-status").textContent = "⚠ KILL ARM: READY";
+      document.getElementById("kill-status").style.color = "#fbbf24";
+      document.getElementById("kill-arm-btn").textContent = "DISARM";
+      document.getElementById("kill-arm-btn").style.background = "#78350f";
+      document.getElementById("kill-fire-btn").disabled = false;
+      document.getElementById("kill-fire-btn").style.background = "#dc2626";
+      document.getElementById("kill-fire-btn").style.color = "#fff";
+      document.getElementById("kill-fire-btn").style.cursor = "pointer";
+      _killArmTimer = setTimeout(() => { if (_killArmed) armKill(); }, 10000);
+    }
+
+    async function fireKill() {
+      if (!_killArmed) { alert("ARM the kill switch first!"); return; }
+      clearTimeout(_killArmTimer);
+      _killArmed = false;
+      document.getElementById("kill-status").textContent = "🔴 KILL SENT";
+      document.getElementById("kill-status").style.color = "#ef4444";
+      document.getElementById("kill-fire-btn").disabled = true;
+
+      // Send kill via WebSocket (fast path)
+      if (ctrlWs && ctrlWs.readyState === WebSocket.OPEN) {
+        ctrlWs.send(JSON.stringify({ type: "kill" }));
+      }
+
+      // Also send via HTTP (fallback / belt-and-suspenders)
+      try {
+        await fetch(`${API_ROOT}/kill`, { method: "POST" });
+        console.log("[KILL] HTTP kill sent OK");
+      } catch (e) {
+        console.error("[KILL] HTTP kill failed:", e);
+      }
+
+      // Flash red border on the whole page for 2s
+      document.body.style.outline = "6px solid #ef4444";
+      setTimeout(() => { document.body.style.outline = ""; }, 2000);
+    }
+    // ════════════════════════════════════════════════════════════════════
   </script>
 </body>
 

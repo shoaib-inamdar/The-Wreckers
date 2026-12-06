@@ -1,10 +1,17 @@
+"""
+src/hal/interface.py — Hardware Abstraction Layer Interface
+===========================================================
+Abstract base class every hardware driver must implement.
+Matches the chain-drive + ballast-steering robot (new design, Nov 2026).
+"""
+
 from abc import ABC, abstractmethod
 import numpy as np
-from typing import Optional
+
+
 class HardwareInterface(ABC):
     """
     Contract every hardware driver must follow.
-    Matches the chain-drive + ballast-steering robot (new design, Nov 2026).
 
     Drive model:
         - set_drive_power() spins all 4 motors at the same duty cycle.
@@ -19,6 +26,7 @@ class HardwareInterface(ABC):
         ballast +1.0 → lean right → turn right
         ballast -1.0 → lean left  → turn left
     """
+
     @abstractmethod
     def set_drive_power(self, power: float) -> None:
         """
@@ -26,6 +34,7 @@ class HardwareInterface(ABC):
         power: -1.0 (full reverse) to +1.0 (full forward)
         0.0 = stop
         """
+
     @abstractmethod
     def set_ballast_position(self, position: float) -> None:
         """
@@ -45,12 +54,13 @@ class HardwareInterface(ABC):
         """
 
     @abstractmethod
-    def get_camera_frame(self) -> Optional[np.ndarray]:
+    def get_camera_frame(self) -> np.ndarray | None:
         """
-    Returns front camera frame as BGR numpy array (H, W, 3) uint8.
-    Returns None if no frame available.
-    Front camera: 45° above horizontal, 8.6° down-tilt, looks ahead.
-    """
+        Returns front camera frame as BGR numpy array (H, W, 3) uint8.
+        Returns None if no frame available.
+        Front camera: 45° above horizontal, 8.6° down-tilt, looks ahead.
+        """
+
     @abstractmethod
     def update_display(self, mode: str, battery_v: float) -> None:
         """Show current mode and battery voltage on LCD."""

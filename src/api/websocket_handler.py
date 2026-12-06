@@ -40,6 +40,14 @@ class ControlWebSocketHandler:
 
                 try:
                     data = json.loads(raw)
+
+                    # ── Remote kill switch ───────────────────────────────────
+                    if data.get("type") == "kill":
+                        log.critical("[WS-CTRL] 🔴 Remote kill switch received via WebSocket!")
+                        self.safety.emergency_stop()
+                        await self.websocket.send_text(json.dumps({"killed": True}))
+                        continue
+
                     vy    = float(data.get("vy",    0.0))
                     steer = float(data.get("steer", 0.0))
                 except (json.JSONDecodeError, ValueError, TypeError) as exc:

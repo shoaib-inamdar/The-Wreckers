@@ -1,18 +1,13 @@
-
 import math
-
 from config.settings import (
-    SHELL_RADIUS_M,
-    BALLAST_TRAVEL_M,
-    BALLAST_MASS_KG,
-    TOTAL_MASS_KG,
-    COG_DEPTH_M,
+    SHELL_RADIUS_M, BALLAST_TRAVEL_M, BALLAST_MASS_KG,
+    TOTAL_MASS_KG, COG_DEPTH_M,
 )
 
 
 class BallastKinematics:
     """
-     Maps a normalised steering demand to a ballast position and
+    Maps a normalised steering demand to a ballast position and
     predicts the resulting yaw rate.
 
     The steering demand (steer) is -1.0 to +1.0.
@@ -35,16 +30,8 @@ class BallastKinematics:
 
     def lean_angle_rad(self, ballast_norm: float) -> float:
         """Return the lean angle in radians for a given normalised ballast position."""
-
-        ballast_norm = max(-1.0, min(1.0, ballast_norm))
-
-        s = ballast_norm * BALLAST_TRAVEL_M
-
-        delta = (
-            BALLAST_MASS_KG * s
-            / TOTAL_MASS_KG
-        )
-
+        s       = ballast_norm * BALLAST_TRAVEL_M
+        delta   = BALLAST_MASS_KG * s / TOTAL_MASS_KG
         return math.atan2(delta, COG_DEPTH_M)
 
     def yaw_rate(self, speed_ms: float, ballast_norm: float) -> float:
@@ -52,22 +39,15 @@ class BallastKinematics:
         Return the predicted yaw rate in rad/s.
         Positive = turning right (clockwise from above).
         """
-
         phi = self.lean_angle_rad(ballast_norm)
-
-        return (
-            speed_ms * math.tan(phi)
-            / SHELL_RADIUS_M
-        )
+        return speed_ms * math.tan(phi) / SHELL_RADIUS_M
 
     def turn_radius(self, ballast_norm: float) -> float:
         """
         Return the turning radius in metres for a given ballast position.
-        Returns float('inf') if ballast is centred (driving straight)..
+        Returns float('inf') if ballast is centred (driving straight).
         """
         phi = self.lean_angle_rad(ballast_norm)
-
         if abs(phi) < 1e-6:
             return float("inf")
-
         return SHELL_RADIUS_M / math.tan(phi)

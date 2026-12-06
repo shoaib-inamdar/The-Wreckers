@@ -46,6 +46,17 @@ async def serve_phone_app():
     return HTMLResponse(content=index.read_text(encoding="utf-8"))
 
 
+@app.post("/kill")
+async def kill_endpoint():
+    """
+    Remote kill switch — POST /kill immediately triggers emergency stop.
+    Also responds to WebSocket type="kill" (handled in ControlWebSocketHandler).
+    """
+    log.critical("[API] 🔴 Remote /kill endpoint hit!")
+    _safety.emergency_stop()
+    return {"killed": True}
+
+
 @app.get("/health")
 async def health():
     """Return current status — used by the phone app to check connectivity."""
