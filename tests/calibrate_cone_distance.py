@@ -1,121 +1,170 @@
+
+# tests/calibrate_cone_distance.py
 """
-calibrate_cone_distance.py — Focal-length calibration for cone distance estimation.
+Calibrate the focal length for cone distance estimation.
 
-Steps:
-  1. Place a cone at exactly KNOWN_DISTANCE_M metres from the camera.
-  2. Run this script: uv run python tests/calibrate_cone_distance.py
-  3. The script opens a live window. When it detects the cone, press SPACE to capture.
-  4. It measures the apparent height of the nearest cone in pixels and computes:
-       focal_length = (apparent_height_px × KNOWN_DISTANCE_M) / CONE_REAL_HEIGHT_M
-  5. The result is saved to tests/cone_focal_length.txt.
-     test_cone_detection_live.py reads this file automatically.
+1. Place a cone exactly 1.0 m from the camera.
+2. Run this script.
+3. Press C to capture → focal length is calculated and saved.
 
-Usage:
-  uv run python tests/calibrate_cone_distance.py
-  uv run python tests/calibrate_cone_distance.py --cam 1 --distance 1.5
-
-Formula reminder:
-  distance = (real_height × focal_length) / apparent_height_px
+Run:
+    uv run python tests/calibrate_cone_distance.py
 """
 
-import argparse
+import json
+import os
 import sys
-import time
-from pathlib import Path
 
 import cv2
 import numpy as np
+from typing import Optional
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+KNOWN_DISTANCE_M = 1.0
+CONE_HEIGHT_MM = 750
 
-from src.perception.perception import Perception
+RED_LOWER_1 = np.array([0, 120, 70])
+RED_UPPER_1 = np.array([10, 255, 255])
 
-CALIB_FILE = Path(__file__).parent / "cone_focal_length.txt"
+RED_LOWER_2 = np.array([170, 120, 70])
+RED_UPPER_2 = np.array([180, 255, 255])
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--cam",      type=int,   default=0,    help="Camera index")
-    parser.add_argument("--distance", type=float, default=1.0,
-                        help="Known distance from camera to cone centre (metres)")
-    parser.add_argument("--height",   type=float, default=0.30,
-                        help="Real cone height in metres (default: 0.30 m)")
-    parser.add_argument("--w",        type=int,   default=640)
-    parser.add_argument("--h",        type=int,   default=480)
-    args = parser.parse_args()
+def find_largest_red_cone(frame: np.ndarray) -> Optional[int]:
+    """Return pixel height of the largest red cone in frame, or None."""
 
-    cap = cv2.VideoCapture(args.cam)
+    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+
+    m1 = cv2.inRange(hsv, RED_LOWER_1, RED_UPPER_1)
+    m2 = cv2.inRange(hsv, RED_LOWER_2, RED_UPPER_2)
+
+    mask = cv2.bitwise_or(m1, m2)
+
+    kernel = cv2.getStructuringElement(
+        cv2.MORPH_ELLIPSE,
+        (7, 7)
+    )
+
+    mask = cv2.morphologyEx(
+        mask,
+        cv2.MORPH_OPEN,
+        kernel,
+        iterations=2
+    )
+
+    contours, _ = cv2.findContours(
+        mask,
+        cv2.RETR_EXTERNAL,
+        cv2.CHAIN_APPROX_SIMPLE
+    )
+
+    if not contours:
+        return None
+
+    largest = max(contours, key=cv2.contourArea)
+
+    _, _, _, ch = cv2.boundingRect(largest)
+
+    return ch
+
+
+def main() -> None:
+
+    cap = cv2.VideoCapture(0)
+
     if not cap.isOpened():
-        print(f"[ERROR] Cannot open camera {args.cam}")
+        print("[ERROR] Cannot open camera")
         sys.exit(1)
 
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH,  args.w)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.h)
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
 
-    perception = Perception()
-    best_cone  = None
+    print(
+        f"Place a RED cone exactly "
+        f"{KNOWN_DISTANCE_M:.1f}m from the camera."
+    )
 
-    print("=" * 60)
-    print(" Cone Distance Calibration")
-    print(f"   Known distance : {args.distance} m")
-    print(f"   Cone height    : {args.height} m")
-    print("=" * 60)
-    print(" Place the cone at the known distance and press SPACE to capture.")
-    print(" Press Q to quit without saving.\n")
+    print("Press C to calibrate, Q to quit.")
 
     while True:
-        ok, frame = cap.read()
-        if not ok:
-            break
 
-        result = perception.process(frame)
-        display = frame.copy()
+        ret, frame = cap.read()
 
-        for cone in result.cones:
-            color_bgr = (0, 0, 220) if cone.color == "red" else (0, 200, 220)
-            cv2.circle(display, (cone.x, cone.y), cone.radius, color_bgr, 2)
-            cv2.putText(display,
-                        f"{cone.color} r={cone.radius}px",
-                        (cone.x - cone.radius, cone.y - cone.radius - 6),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.45, color_bgr, 1)
+        if not ret:
+            continue
 
-        instruction = "SPACE = capture | Q = quit"
-        cv2.putText(display, instruction,
-                    (10, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (220, 220, 220), 1)
+        ch = find_largest_red_cone(frame)
 
-        # Highlight the best (nearest = largest) cone
-        all_cones = sorted(result.cones, key=lambda c: c.radius, reverse=True)
-        if all_cones:
-            best = all_cones[0]
-            cv2.circle(display, (best.x, best.y), best.radius + 4, (0, 255, 0), 2)
-            cv2.putText(display, f"Best cone radius: {best.radius}px",
-                        (10, 48), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (100, 255, 100), 1)
-            best_cone = best
+        label = (
+            f"Cone height: {ch}px"
+            if ch
+            else "No red cone found"
+        )
 
-        cv2.imshow("Calibration", display)
+        cv2.putText(
+            frame,
+            label,
+            (10, 30),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.7,
+            (0, 200, 0),
+            2
+        )
+
+        cv2.putText(
+            frame,
+            "C=calibrate  Q=quit",
+            (10, 460),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
+            (200, 200, 200),
+            1
+        )
+
+        cv2.imshow("Calibration", frame)
+
         key = cv2.waitKey(1) & 0xFF
 
-        if key in (ord('q'), 27):
-            print("[CAL] Cancelled — no file saved.")
+        if key == ord("q"):
             break
 
-        elif key == ord(' '):
-            if best_cone is None:
-                print("[CAL] No cone detected! Try again.")
-                continue
+        elif key == ord("c"):
 
-            # apparent height ≈ 2 × radius (assume circle encloses cone)
-            apparent_height_px = best_cone.radius * 2
-            focal_length = (apparent_height_px * args.distance) / args.height
+            if ch and ch > 0:
 
-            print(f"\n[CAL] Captured cone: radius={best_cone.radius}px "
-                  f"apparent_height={apparent_height_px}px")
-            print(f"[CAL] Computed focal length: {focal_length:.2f} px")
+                focal = (
+                    ch * KNOWN_DISTANCE_M * 1000
+                ) / CONE_HEIGHT_MM
 
-            CALIB_FILE.write_text(f"{focal_length:.4f}")
-            print(f"[CAL] Saved to: {CALIB_FILE}")
-            print("[CAL] Done! Now run:  uv run python tests/test_cone_detection_live.py")
-            break
+                print(
+                    f"\n✅ Calibrated! "
+                    f"Cone height={ch}px → "
+                    f"FOCAL_LENGTH_PX = {focal:.1f}"
+                )
+
+                os.makedirs("config", exist_ok=True)
+
+                with open(
+                    "config/cone_calibration.json",
+                    "w"
+                ) as f:
+
+                    json.dump(
+                        {
+                            "focal_length_px": focal,
+                            "cone_height_mm": CONE_HEIGHT_MM,
+                            "calibrated_at_m": KNOWN_DISTANCE_M
+                        },
+                        f,
+                        indent=2
+                    )
+
+                print("Saved to config/cone_calibration.json")
+
+            else:
+                print(
+                    "[WARN] No red cone detected — "
+                    "point camera at a red cone!"
+                )
 
     cap.release()
     cv2.destroyAllWindows()
@@ -123,4 +172,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

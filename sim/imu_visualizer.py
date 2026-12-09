@@ -1,15 +1,15 @@
 """
-sim/imu_visualizer.py — Real-time 3D tilt visualizer for MPU-6050 via Arduino.
+Real-time 3D tilt visualizer for MPU-6050 via Arduino Nano.
+
 Shows a 3D box that tilts in sync with the physical sensor.
 
 Run:
     uv run python sim/imu_visualizer.py --port COM3
     uv run python sim/imu_visualizer.py --port /dev/ttyUSB0
 
-Install:
+Install first:
     uv add pyserial matplotlib
 """
-
 import argparse
 import sys
 import os
@@ -22,14 +22,17 @@ from sim.imu_serial_reader import IMUSerialReader
 
 
 def make_box_vertices() -> np.ndarray:
+    """8 vertices of a unit box centred at origin (representing the robot body)."""
     dx, dy, dz = 1.5, 0.5, 2.0
     return np.array([
         [-dx, -dy, -dz], [+dx, -dy, -dz], [+dx, +dy, -dz], [-dx, +dy, -dz],
         [-dx, -dy, +dz], [+dx, -dy, +dz], [+dx, +dy, +dz], [-dx, +dy, +dz],
     ])
+    return corners
 
 
 def rotation_matrix(roll_deg: float, pitch_deg: float, yaw_deg: float) -> np.ndarray:
+    """ZYX Euler rotation matrix."""
     r, p, y = np.radians(roll_deg), np.radians(pitch_deg), np.radians(yaw_deg)
     Rx = np.array([[1,0,0],[0,np.cos(r),-np.sin(r)],[0,np.sin(r),np.cos(r)]])
     Ry = np.array([[np.cos(p),0,np.sin(p)],[0,1,0],[-np.sin(p),0,np.cos(p)]])
@@ -38,6 +41,7 @@ def rotation_matrix(roll_deg: float, pitch_deg: float, yaw_deg: float) -> np.nda
 
 
 def box_faces(v: np.ndarray) -> list:
+    """Return 6 faces of the box as polygon vertex lists."""
     return [
         [v[0],v[1],v[2],v[3]], [v[4],v[5],v[6],v[7]],
         [v[0],v[1],v[5],v[4]], [v[2],v[3],v[7],v[6]],
@@ -83,7 +87,7 @@ def main(port: str) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--port", default="COM3")
+    parser = argparse.ArgumentParser(description="IMU 3D Tilt Visualizer")
+    parser.add_argument("--port", default="COM3",help="Arduino serial port")
     args = parser.parse_args()
     main(args.port)
